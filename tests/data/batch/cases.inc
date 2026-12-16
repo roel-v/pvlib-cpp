@@ -1,0 +1,75 @@
+{auto batch=solar_position_loop({0.0, 1066419030.0, 1710915600.0},{67.0},32,-111,700,930,12,.5667,BatchMode::position);
+check("position", 0, batch.at(0).at(0), 85.11816450324945);
+check("position", 1, batch.at(0).at(1), 41.610003022520445);
+check("position", 2, batch.at(0).at(2), 143.78166823811222);
+check("position", 3, batch.at(1).at(0), 85.27185306874925);
+check("position", 4, batch.at(1).at(1), 41.62372158926944);
+check("position", 5, batch.at(1).at(2), 143.78166823811222);
+check("position", 6, batch.at(2).at(0), 4.881835496750554);
+check("position", 7, batch.at(2).at(1), 48.389996977479555);
+check("position", 8, batch.at(2).at(2), -53.78166823811223);
+check("position", 9, batch.at(3).at(0), 4.7281469312507545);
+check("position", 10, batch.at(3).at(1), 48.37627841073056);
+check("position", 11, batch.at(3).at(2), -53.78166823811223);
+check("position", 12, batch.at(4).at(0), 238.99557063406255);
+check("position", 13, batch.at(4).at(1), 187.86466658438005);
+check("position", 14, batch.at(4).at(2), 328.76101368302204);
+check("position", 15, batch.at(5).at(0), -3.269007325754501);
+check("position", 16, batch.at(5).at(1), 14.641510770821696);
+check("position", 17, batch.at(5).at(2), -7.375488194258651);
+}
+{auto batch=solar_position_loop({0.0, 1066419030.0, 1710915600.0},{42.0, 67.0, 75.0},32,-111,700,930,12,.5667,BatchMode::position);
+check("position", 18, batch.at(0).at(0), 85.1184047068544);
+check("position", 19, batch.at(0).at(1), 41.610003022520445);
+check("position", 20, batch.at(0).at(2), 143.78159826616718);
+check("position", 21, batch.at(1).at(0), 85.27209916462346);
+check("position", 22, batch.at(1).at(1), 41.62372158926944);
+check("position", 23, batch.at(1).at(2), 143.78159826616718);
+check("position", 24, batch.at(2).at(0), 4.8815952931455895);
+check("position", 25, batch.at(2).at(1), 48.389996977479555);
+check("position", 26, batch.at(2).at(2), -53.78159826616718);
+check("position", 27, batch.at(3).at(0), 4.72790083537654);
+check("position", 28, batch.at(3).at(1), 48.37627841073056);
+check("position", 29, batch.at(3).at(2), -53.78159826616718);
+check("position", 30, batch.at(4).at(0), 238.99573372856747);
+check("position", 31, batch.at(4).at(1), 187.86466658438005);
+check("position", 32, batch.at(4).at(2), 328.76091264602155);
+check("position", 33, batch.at(5).at(0), -3.2688697252378915);
+check("position", 34, batch.at(5).at(1), 14.641510770821696);
+check("position", 35, batch.at(5).at(2), -7.3754607094524545);
+}
+{auto batch=solar_position_loop({0.0, 1066419030.0, 1710915600.0},{67.0},32,-111,700,930,12,.5667,BatchMode::sst);
+check("sst", 0, batch.at(0).at(0), 100.23078672378955);
+check("sst", 1, batch.at(0).at(1), 318.5119098411589);
+check("sst", 2, batch.at(0).at(2), 273.2777573183214);
+check("sst", 3, batch.at(1).at(0), 281.0489830765938);
+check("sst", 4, batch.at(1).at(1), 202.22740782720712);
+check("sst", 5, batch.at(1).at(2), 0.1224540089063345);
+check("sst", 6, batch.at(2).at(0), -23.056720805702092);
+check("sst", 7, batch.at(2).at(1), -9.314340090849058);
+check("sst", 8, batch.at(2).at(2), 0.0532241702265326);
+}
+{auto batch=solar_position_loop({0.0, 1066419030.0, 1710915600.0},{42.0, 67.0, 75.0},32,-111,700,930,12,.5667,BatchMode::sst);
+check("sst", 9, batch.at(0).at(0), 100.23078672748262);
+check("sst", 10, batch.at(0).at(1), 318.5119098411589);
+check("sst", 11, batch.at(0).at(2), 273.27775731816405);
+check("sst", 12, batch.at(1).at(0), 281.04866348144503);
+check("sst", 13, batch.at(1).at(1), 202.22740782720712);
+check("sst", 14, batch.at(1).at(2), 0.12253840115775778);
+check("sst", 15, batch.at(2).at(0), -23.056743286074077);
+check("sst", 16, batch.at(2).at(1), -9.314340090849058);
+check("sst", 17, batch.at(2).at(2), 0.053260756698455085);
+}
+{auto batch=solar_position_loop({0.0, 1066419030.0, 1710915600.0},{67.0},32,-111,700,930,12,.5667,BatchMode::esd);
+check("esd", 0, batch.at(0).at(0), 0.9833111219772108);
+check("esd", 1, batch.at(0).at(1), 0.9965422973539708);
+check("esd", 2, batch.at(0).at(2), 0.9959000224666968);
+}
+{auto batch=solar_position_loop({0.0, 1066419030.0, 1710915600.0},{42.0, 67.0, 75.0},32,-111,700,930,12,.5667,BatchMode::esd);
+check("esd", 3, batch.at(0).at(0), 0.9833111232477046);
+check("esd", 4, batch.at(0).at(1), 0.9965422973539708);
+check("esd", 5, batch.at(0).at(2), 0.9959000478449686);
+}
+check("sum", 0, sum_mult_cos_add_mult({{1,2,3},{4,5,6}},-0.1), -1.358175974209202);
+check("sum", 1, sum_mult_cos_add_mult({{1,2,3},{4,5,6}},0.0), 0.7185019053057626);
+check("sum", 2, sum_mult_cos_add_mult({{1,2,3},{4,5,6}},0.1), 2.4359874927611744);

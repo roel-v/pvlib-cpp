@@ -1,0 +1,2 @@
+# pvlib-python 0.16.1
+cases.inc 180 c40ef79874c7141c8ce764887e3ef4c016a9d35a1ec14f8bd3fc693e1d20b989

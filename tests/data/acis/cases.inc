@@ -1,0 +1,66 @@
+{ response="{\"meta\": {\"ll\": [8, 45], \"elev\": 100}, \"data\": [[\"2024-01-01\", 2, -999, 0, 1, 1, 2, 3]]}";auto tab=get_acis_prism(send,45,8,"2024-01-01","2024-01-01");
+require(last.url=="https://data.rcc-acis.org/GridData");
+require(tab.columns==Strings{"precipitation", "temp_air_max", "temp_air_min", "temp_air_average", "cooling_degree_days", "heating_degree_days", "growing_degree_days"});
+require(tab.rows.size()==1);
+require(last.method=="POST");
+require(tab.utc.at(0)==1704067200LL);
+check("prism", 0, tab.numeric(0,"precipitation"), 2);
+check("prism", 1, tab.numeric(0,"temp_air_max"), missing);
+check("prism", 2, tab.numeric(0,"temp_air_min"), 0);
+check("prism", 3, tab.numeric(0,"temp_air_average"), 1);
+check("prism", 4, tab.numeric(0,"cooling_degree_days"), 1);
+check("prism", 5, tab.numeric(0,"heating_degree_days"), 2);
+check("prism", 6, tab.numeric(0,"growing_degree_days"), 3);
+}
+check("alt", 0, number(get_acis_prism(send,45,8,"2024-01-01","2024-01-01").meta.at("altitude")), 30.48);
+{ response="{\"meta\": {\"ll\": [8, 45], \"elev\": 100}, \"data\": [[\"2024-01-01\", 2]]}";auto tab=get_acis_mpe(send,45,8,"2024-01-01","2024-01-01");
+require(last.url=="https://data.rcc-acis.org/GridData");
+require(tab.columns==Strings{"precipitation"});
+require(tab.rows.size()==1);
+require(last.method=="POST");
+require(tab.utc.at(0)==1704067200LL);
+check("mpe", 0, tab.numeric(0,"precipitation"), 2);
+}
+check("alt", 1, number(get_acis_mpe(send,45,8,"2024-01-01","2024-01-01").meta.at("altitude")), 30.48);
+{ response="{\"meta\": {\"ll\": [8, 45], \"elev\": 100}, \"data\": [[\"2024-01-01\", 2, -999, 0, 1, 1, 2, 3]]}";auto tab=get_acis_nrcc(send,45,8,"2024-01-01","2024-01-01","3");
+require(last.url=="https://data.rcc-acis.org/GridData");
+require(tab.columns==Strings{"precipitation", "temp_air_max", "temp_air_min", "temp_air_average", "cooling_degree_days", "heating_degree_days", "growing_degree_days"});
+require(tab.rows.size()==1);
+require(last.method=="POST");
+require(tab.utc.at(0)==1704067200LL);
+check("nrcc", 0, tab.numeric(0,"precipitation"), 2);
+check("nrcc", 1, tab.numeric(0,"temp_air_max"), missing);
+check("nrcc", 2, tab.numeric(0,"temp_air_min"), 0);
+check("nrcc", 3, tab.numeric(0,"temp_air_average"), 1);
+check("nrcc", 4, tab.numeric(0,"cooling_degree_days"), 1);
+check("nrcc", 5, tab.numeric(0,"heating_degree_days"), 2);
+check("nrcc", 6, tab.numeric(0,"growing_degree_days"), 3);
+}
+check("alt", 2, number(get_acis_nrcc(send,45,8,"2024-01-01","2024-01-01","3").meta.at("altitude")), 30.48);
+{ response="{\"meta\": {\"ll\": [8, 45], \"elev\": 100}, \"data\": [[\"2024-01-01\", \"3\", \"1\", \"2\", \"M\", \"T\", \"0\", \"0\", \"0\", \"1\", \"2\"]]}";auto tab=get_acis_station_data(send,"TEST","2024-01-01","2024-01-01");
+require(last.url=="https://data.rcc-acis.org/StnData");
+require(tab.columns==Strings{"temp_air_max", "temp_air_min", "temp_air_average", "temp_air_observation", "precipitation", "snowfall", "snowdepth", "cooling_degree_days", "heating_degree_days", "growing_degree_days"});
+require(tab.rows.size()==1);
+require(last.method=="POST");
+require(tab.utc.at(0)==1704067200LL);
+check("station_data", 0, tab.numeric(0,"temp_air_max"), 3.0);
+check("station_data", 1, tab.numeric(0,"temp_air_min"), 1.0);
+check("station_data", 2, tab.numeric(0,"temp_air_average"), 2.0);
+check("station_data", 3, tab.numeric(0,"temp_air_observation"), missing);
+check("station_data", 4, tab.numeric(0,"precipitation"), 0.001);
+check("station_data", 5, tab.numeric(0,"snowfall"), 0.0);
+check("station_data", 6, tab.numeric(0,"snowdepth"), 0.0);
+check("station_data", 7, tab.numeric(0,"cooling_degree_days"), 0.0);
+check("station_data", 8, tab.numeric(0,"heating_degree_days"), 1.0);
+check("station_data", 9, tab.numeric(0,"growing_degree_days"), 2.0);
+}
+check("alt", 3, number(get_acis_station_data(send,"TEST","2024-01-01","2024-01-01").meta.at("altitude")), 30.48);
+{ response="{\"meta\": [{\"ll\": [8, 45], \"elev\": 100}]}";auto tab=get_acis_available_stations(send,{40, 50},{5, 10});
+require(last.url=="https://data.rcc-acis.org/StnMeta");
+require(tab.columns==Strings{"altitude", "longitude", "latitude"});
+require(tab.rows.size()==1);
+require(last.method=="POST");
+check("available_stations", 0, tab.numeric(0,"altitude"), 100);
+check("available_stations", 1, tab.numeric(0,"longitude"), 8);
+check("available_stations", 2, tab.numeric(0,"latitude"), 45);
+}

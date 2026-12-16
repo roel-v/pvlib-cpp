@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==8.4.2
+pytest-mock==3.15.1
+requests-mock==1.12.1
+statsmodels==0.15.0
+NREL-PySAM==7.1.1.post1
+solarfactors==1.6.1
+ephem==4.2.1
