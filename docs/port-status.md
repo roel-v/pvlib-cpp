@@ -2,6 +2,12 @@
 
 See the [C++ API map](inventory/native.tsv) for pvlib-python 0.16.1 and the [README](../README.md) for usage.
 
+## Release verification
+
+The updated Release matrix passed **72/72** default CTests and **22,388** upstream replay comparisons per compiler on MSVC 19.52, Ubuntu GCC 13.2 and Clang 18.1.3. Each also passed the [original fixture checks](../tests/upstream/README.md#reproduce-the-follow-up) for 50 tables (265,756 rows) and 435,594 series comparisons. A separate CMake consumer used add_subdirectory, compiled all 30 public headers individually and ran on each compiler. The original portability matrix below records the earlier compiler versions.
+
+The pinned Python 0.16.1 generator adds six AC predictions to the two Sandia fits and round-trip checks to all five selection cases. Existing expected values and numerical tolerances are unchanged. ERA5 deadline tests use an injected transport, clock and wait function. No live provider or optional SSC build was involved.
+
 ## Compiler portability
 
 [Build commands](../README.md#build-and-run-offline) for the merged C++20 library. Each row used a fresh x86-64 Release build with CMake extensions disabled. The Linux executables ran on Ubuntu 24.04 under WSL 2 with libstdc++ and Ninja. Windows used Visual Studio 18 with private package include paths. All three builds used nlohmann/json 3.11.3.
