@@ -1,11 +1,12 @@
 // Adapted from pvlib-python 0.16.1 solarposition.py. See LICENSE.pvlib.
 #include <pvlib/solarposition.hpp>
+#include <pvlib/tools.hpp>
 #include <cmath>
 #include <chrono>
 
 namespace pvlib::solarposition {
 namespace {
-constexpr double pi = 3.14159265358979323846;
+using tools::detail::pi;
 constexpr double step = 2 * pi / 365;
 double day_angle(int day) { return step * (day - 1); }
 } // namespace
@@ -52,7 +53,6 @@ double solar_azimuth_analytical(double lat, double hour, double dec, double zeni
 }
 } // namespace pvlib::solarposition
 
-#include <pvlib/tools.hpp>
 #include <stdexcept>
 namespace pvlib::solarposition {
 namespace {

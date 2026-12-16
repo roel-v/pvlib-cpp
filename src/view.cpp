@@ -3,6 +3,7 @@
 #include <pvlib/tools.hpp>
 #include <pvlib/irradiance.hpp>
 #include <pvlib/tracking.hpp>
+#include <cmath>
 #include <limits>
 #include <algorithm>
 #include <stdexcept>
@@ -13,10 +14,7 @@ namespace {
 struct Point {
     double x, y;
 };
-double distance(Point a, Point b) {
-    double x = a.x - b.x, y = a.y - b.y;
-    return std::sqrt(x * x + y * y);
-}
+double distance(Point a, Point b) { return std::hypot(a.x - b.x, a.y - b.y); }
 double angle(Point a, Point b) { return std::atan2(b.y - a.y, b.x - a.x); }
 double strings(Point a, Point b, Point c, Point d, Point left, Point right) {
     auto path = [&](Point p, Point q) {

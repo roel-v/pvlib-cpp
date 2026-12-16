@@ -1,6 +1,7 @@
 // Translated from pvlib-python v0.16.1. See LICENSE.pvlib and THIRD_PARTY.md.
 #include <pvlib/irradiance.hpp>
 #include <pvlib/spa.hpp>
+#include <pvlib/tools.hpp>
 #include <stdexcept>
 #include <string>
 #include "ascii.hpp"
@@ -9,11 +10,9 @@
 #include <chrono>
 
 namespace pvlib::irradiance {
-namespace {
-constexpr double pi = 3.14159265358979323846;
-double cosd(double x) { return std::cos(x * (pi / 180)); }
-double sind(double x) { return std::sin(x * (pi / 180)); }
-}
+using tools::cosd;
+using tools::sind;
+using tools::detail::pi;
 
 double get_extra_radiation(int day, double solar_constant) {
     return get_extra_radiation(day, solar_constant, "spencer");
@@ -79,7 +78,7 @@ Poa get_total_irradiance(double tilt, double facing, double z, double az,
                          double dni, double ghi, double dhi, double albedo) {
     const double sky = isotropic(tilt, dhi);
     const double ground = get_ground_diffuse(tilt, ghi, albedo);
-    const double aoi = std::acos(aoi_projection(tilt, facing, z, az)) * (180 / pi);
+    const double aoi = tools::acosd(aoi_projection(tilt, facing, z, az));
     const double direct = std::max(dni * cosd(aoi), 0.0);
     const double diffuse = sky + ground;
     return {direct + diffuse, direct, diffuse, sky, ground};
