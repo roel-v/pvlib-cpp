@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(pvlib_cpp LANGUAGES CXX)
+project(pvlib_cpp VERSION 0.16.1.1 LANGUAGES CXX)
 if(MSVC)
     add_compile_options(/utf-8)
 endif()
