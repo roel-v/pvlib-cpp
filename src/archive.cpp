@@ -1,6 +1,8 @@
 #include <pvlib/dates.hpp>
 // pvlib-python 0.16.1 iotools (LICENSE.pvlib)
 #include "provider_internal.hpp"
+#include "ascii.hpp"
+#include <format>
 #include <algorithm>
 #include <cmath>
 namespace pvlib::iotools {
@@ -8,12 +10,6 @@ using namespace service;
 Weather empty_bsrn(const Strings &);
 
 namespace {
-std::string padded(int x, int n) {
-    auto s = std::to_string(x);
-    if (s.size() < size_t(n))
-        s.insert(0, n - s.size(), '0');
-    return s;
-}
 Weather archive(const Transport &send, int kind, std::string station, std::string start,
                 std::string end, std::string type, bool map, Strings records) {
     static const std::string bases[] = {"https://gml.noaa.gov/aftp/data/radiation/solrad/",
@@ -21,9 +17,7 @@ Weather archive(const Transport &send, int kind, std::string station, std::strin
                                         "http://solardata.uoregon.edu/download/Archive/",
                                         "ftp://ftp.bsrn.awi.de/"};
     if (kind != 2)
-        for (char &c : station)
-            if (c >= 'A' && c <= 'Z')
-                c += 'a' - 'A';
+        ascii::to_lower(station);
     Weather all;
     Strings files, missing;
     auto first = timestamp(start.substr(0, 10)), last = timestamp(end.substr(0, 10));
@@ -33,11 +27,11 @@ Weather archive(const Transport &send, int kind, std::string station, std::strin
         auto date = tools::TimeZone{}.local(double(s));
         if (kind >= 2 && date.day != 1)
             continue;
-        auto y = padded(date.year % 100, 2), m = padded(date.month, 2);
+        auto y = std::format("{:02}", date.year % 100), m = std::format("{:02}", date.month);
         std::string file = kind == 3   ? station + m + y + ".dat.gz"
                            : kind == 2 ? station + type + y + m + ".txt"
                                        : station + "/" + std::to_string(date.year) + "/" + station +
-                                             y + padded(tools::day_of_year(date), 3) + ".dat";
+                                             y + std::format("{:03}.dat", tools::day_of_year(date));
         files.push_back(file);
         auto res = send({bases[kind] + (kind == 3 ? station + "/" : "") + file});
         if (res.status >= 400) {

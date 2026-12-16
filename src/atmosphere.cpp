@@ -1,6 +1,7 @@
 // Adapted from pvlib-python 0.16.1 atmosphere.py. See LICENSE.pvlib.
 #include <pvlib/atmosphere.hpp>
 #include <pvlib/tools.hpp>
+#include "ascii.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -14,9 +15,7 @@ double alt2pres(double h) { return 100 * std::pow((44331.514 - h)/11880.516, 1/.
 double get_absolute_airmass(double am, double p) { return am*p/101325; }
 
 double get_relative_airmass(double z, std::string_view model) {
-    std::string name(model);
-    for (char& ch : name)
-        if ('A' <= ch && ch <= 'Z') ch += 'a' - 'A';
+    const auto name = ascii::lower_copy(model);
     if (z > 90) z = std::numeric_limits<double>::quiet_NaN();
     const double c = tools::cosd(z);
     if (name == "kastenyoung1989") return 1/(c + .50572*std::pow(6.07995 + (90-z), -1.6364));

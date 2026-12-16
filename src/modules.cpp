@@ -5,7 +5,7 @@
 #include <pvlib/iam.hpp>
 #include <cmath>
 #include <algorithm>
-#include <cctype>
+#include "ascii.hpp"
 #include <stdexcept>
 namespace pvlib::pvarray {
 double pvefficiency_adr(double g, double t, double a, double d, double tc, double rs, double sh) {
@@ -21,12 +21,6 @@ double huld(double g, double t, double p, const std::array<double, 6> &k) {
                 k[5] * t * t);
 }
 double huld(double g, double t, double p, std::string_view type, std::string_view version) {
-    auto lower = [](std::string_view s) {
-        std::string v(s);
-        for (auto &c : v)
-            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-        return v;
-    };
     static const std::map<std::string, std::array<double, 6>> table{
         {"pvgis5:csi", {-.017237, -.040465, -.004702, .000149, .00017, .000005}},
         {"pvgis5:cis", {-.005554, -.038724, -.003723, -.000905, -.001256, .000001}},
@@ -34,7 +28,7 @@ double huld(double g, double t, double p, std::string_view type, std::string_vie
         {"pvgis6:csi", {-.006756, -.016444, -.003015, -.000045, -.000043, 0}},
         {"pvgis6:cis", {-.011001, -.029734, -.002887, .000217, -.000163, 0}},
         {"pvgis6:cdte", {-.020644, -.035136, -.003406, .000073, -.000141, .000002}}};
-    auto i = table.find(lower(version) + ":" + lower(type));
+    auto i = table.find(ascii::lower_copy(version) + ":" + ascii::lower_copy(type));
     if (i == table.end())
         throw std::invalid_argument("Unknown PVGIS version or technology");
     auto k = i->second;

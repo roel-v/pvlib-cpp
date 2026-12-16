@@ -69,7 +69,7 @@ Weather from_csv(std::istream &in, bool tmy) {
     for (auto key : {"latitude", "longitude", "elevation"})
         inputs[key].value = std::stod(value(take()));
     if (tmy) {
-        if (auto s = take(); s.rfind("Irradiance Time Offset", 0) == 0) {
+        if (auto s = take(); s.starts_with("Irradiance Time Offset")) {
             inputs["irradiance time offset"].value = std::stod(value(s));
             take();
         }
@@ -85,7 +85,7 @@ Weather from_csv(std::istream &in, bool tmy) {
         inputs["radiation_database"].value = value(take());
         for (;;) {
             auto s = take();
-            if (s.rfind("time,", 0) == 0) {
+            if (s.starts_with("time,")) {
                 std::istringstream labels(s);
                 read(labels, t.columns);
                 break;

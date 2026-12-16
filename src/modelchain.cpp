@@ -1,4 +1,5 @@
 // pvlib 0.16.1 modelchain.py (LICENSE.pvlib)
+#include "ascii.hpp"
 #include <pvlib/modelchain.hpp>
 #include "parameters.hpp"
 namespace pvlib::modelchain {
@@ -112,7 +113,7 @@ std::string ModelChain::infer_losses_model() const {
     throw std::invalid_argument("Cannot infer losses model");
 }
 void ModelChain::dc_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = infer_dc_model();
     validate(name, {"pvwatts", "sapm", "cec", "desoto", "pvsyst"});
@@ -135,28 +136,28 @@ void ModelChain::dc_model(std::string name) {
     config.dc = name;
 }
 void ModelChain::ac_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = infer_ac_model();
     validate(name, {"pvwatts", "sandia", "adr"});
     config.ac = name;
 }
 void ModelChain::aoi_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = infer_aoi_model();
     validate(name, {"no_loss", "sapm", "ashrae", "physical", "martin_ruiz", "interp", "schlick"});
     config.aoi = name;
 }
 void ModelChain::spectral_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = "no_loss";
     validate(name, {"no_loss", "sapm", "first_solar"});
     config.spectral = name;
 }
 void ModelChain::temperature_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = infer_temperature_model();
     validate(name, {"sapm", "pvsyst", "faiman", "fuentes", "noct_sam"});
@@ -165,14 +166,14 @@ void ModelChain::temperature_model(std::string name) {
     config.temperature = name;
 }
 void ModelChain::dc_ohmic_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = "no_loss";
     validate(name, {"no_loss", "dc_ohms_from_percent"});
     config.dc_ohmic = name;
 }
 void ModelChain::losses_model(std::string name) {
-    name = lower(name);
+    ascii::to_lower(name);
     if (name.empty())
         name = infer_losses_model();
     validate(name, {"no_loss", "pvwatts"});

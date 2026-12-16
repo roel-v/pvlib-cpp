@@ -9,6 +9,10 @@ int main(int argc, char **argv) {
         if (!x)
             throw std::runtime_error("Component mismatch");
     };
+    std::istringstream spaced_pan("\xef\xbb\xbf" "Power = \t42 \r\nName = \tTest Module \r\nEnd\n");
+    const auto fields = read_panond(spaced_pan);
+    require(number(fields.at("Power").value) == 42);
+    require(std::get<std::string>(fields.at("Name").value) == "Test Module");
     std::filesystem::path root = argc == 2 ? argv[1] : "";
 #include "data/components/cases.inc"
     if (argc == 2) {

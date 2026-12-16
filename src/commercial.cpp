@@ -1,5 +1,6 @@
 // pvlib-python 0.16.1 iotools (LICENSE.pvlib)
 #include "provider_internal.hpp"
+#include "ascii.hpp"
 #include <algorithm>
 #include <cmath>
 #include <chrono>
@@ -124,12 +125,6 @@ std::string safe(std::string x) {
             throw std::invalid_argument("Unsupported field character");
     return x;
 }
-std::string upper(std::string x) {
-    for (char &c : x)
-        if (c >= 'a' && c <= 'z')
-            c -= 'a' - 'A';
-    return x;
-}
 std::string element(const std::string &xml, std::string name) {
     auto pos = xml.find(name + ">");
     if (pos == xml.npos)
@@ -148,6 +143,8 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
                                {"P1D", "DAILY"},   {"P1M", "MONTHLY"},  {"P1Y", "YEARLY"}};
     if (steps.count(resolution))
         resolution = steps.at(resolution);
+    ascii::to_upper(resolution);
+    ascii::to_upper(label);
     std::string fields;
     for (auto &x : vars) {
         if (!fields.empty())
@@ -164,8 +161,8 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
              "xmlns:ws=\"http://geomodel.eu/schema/ws/data\"><site id=\"latitude_" +
              decimal(lat) + "_longitude_" + decimal(lon) + "\" name=\"\" lat=\"" + decimal(lat) +
              "\" lng=\"" + decimal(lon) + "\"/><processing key=\"" + fields +
-             "\" summarization=\"" + safe(upper(resolution)) + "\" terrainShading=\"" +
-             (terrain ? "true" : "false") + "\"><timestampType>" + safe(upper(label)) +
+             "\" summarization=\"" + safe(resolution) + "\" terrainShading=\"" +
+             (terrain ? "true" : "false") + "\"><timestampType>" + safe(label) +
              "</timestampType><timeZone>" + safe(zone) +
              "</timeZone></processing></ws:dataDeliveryRequest>";
     auto xml = fetch(send, r);
@@ -180,9 +177,7 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
         if (pos == x.npos)
             continue;
         auto k = x.substr(0, pos);
-        for (auto &c : k)
-            if (c >= 'A' && c <= 'Z')
-                c += 'a' - 'A';
+        ascii::to_lower(k);
         auto v = x.substr(pos + 1);
         if (k == "latitude" || k == "longitude" || k == "elevation")
             t.meta[k == "elevation" ? "altitude" : k] = std::stod(v);

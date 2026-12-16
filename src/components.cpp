@@ -1,6 +1,7 @@
 #include <string_view>
 // pvlib 0.16.1 pvsystem.py and iotools/panond.py (LICENSE.pvlib)
 #include "records.hpp"
+#include "ascii.hpp"
 #include <algorithm>
 #include <charconv>
 #include <fstream>
@@ -13,16 +14,22 @@ double number(const Value &v) {
     return std::get<double>(v);
 }
 namespace records {
-std::string trim(const std::string &s) {
-    auto i = s.find_first_not_of(" \t\r\n");
-    return i == s.npos ? "" : s.substr(i, s.find_last_not_of(" \t\r\n") - i + 1);
+namespace {
+std::string_view trimmed(std::string_view s) {
+    constexpr std::string_view whitespace = " \t\r\n";
+    const auto first = s.find_first_not_of(whitespace);
+    if (first == s.npos)
+        return s.substr(0, 0);
+    return s.substr(first, s.find_last_not_of(whitespace) - first + 1);
 }
+} // namespace
+std::string trim(const std::string &s) { return std::string(trimmed(s)); }
 bool read(std::istream &input, Strings &fields, char sep) {
     fields.clear();
     std::string line, part;
     bool quoted = false;
     while (std::getline(input, line)) {
-        if (!line.empty() && line.back() == '\r')
+        if (line.ends_with('\r'))
             line.pop_back();
         for (size_t i = 0; i < line.size(); ++i) {
             char ch = line[i];
@@ -53,7 +60,7 @@ bool read(std::istream &input, Strings &fields, char sep) {
     return false;
 }
 Value scalar(const std::string &s, bool pan) {
-    auto x = trim(s);
+    const auto x = trimmed(s);
     if (!pan && (x.empty() || x == "NaN" || x == "NA"))
         return std::monostate{};
     const char *start = x.data() + (!x.empty() && x.front() == '+');
@@ -87,7 +94,7 @@ Value element(const std::string &s) {
         if (!std::holds_alternative<std::string>(v))
             nums.push_back(number(v));
     }
-    if (s.back() == ',')
+    if (s.ends_with(','))
         text.emplace_back();
     if (nums.size() == text.size())
         return nums;
@@ -98,9 +105,9 @@ Property read_panond(std::istream &input) {
     Strings lines;
     std::string s;
     while (std::getline(input, s)) {
-        if (lines.empty() && s.compare(0, 3, "\xef\xbb\xbf") == 0)
+        if (lines.empty() && s.starts_with("\xef\xbb\xbf"))
             s.erase(0, 3);
-        if (!s.empty() && s.back() == '\r')
+        if (s.ends_with('\r'))
             s.pop_back();
         lines.push_back(s);
     }
@@ -176,9 +183,7 @@ Sam retrieve_sam(std::istream &csv) {
     return db;
 }
 Sam retrieve_sam(std::string name, const std::filesystem::path &dir) {
-    for (char &x : name)
-        if (x >= 'A' && x <= 'Z')
-            x += 'a' - 'A';
+    ascii::to_lower(name);
     static const std::map<std::string, std::string> files{
         {"cecmod", "sam-library-cec-modules-2019-03-05.csv"},
         {"sandiamod", "sam-library-sandia-modules-2015-6-30.csv"},

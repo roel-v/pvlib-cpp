@@ -2,6 +2,7 @@
 #include <pvlib/astronomy.hpp>
 #include <pvlib/tools.hpp>
 #include <pvlib/dates.hpp>
+#include "ascii.hpp"
 #include <stdexcept>
 namespace pvlib::solarposition {
 namespace {
@@ -20,9 +21,7 @@ double pyephem_earthsun_distance(const EphemEngine &engine, double utc) {
 }
 spa::Events sun_rise_set_transit_ephem(const EphemEngine &engine, double utc, const Observer &site,
                                        std::string direction) {
-    for (char &x : direction)
-        if (x >= 'A' && x <= 'Z')
-            x += 'a' - 'A';
+    ascii::to_lower(direction);
     if (direction != "next" && direction != "previous")
         throw std::invalid_argument("Event direction");
     auto event = [&](std::string attr) {

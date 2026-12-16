@@ -3,7 +3,7 @@
 #include <pvlib/spa.hpp>
 #include <stdexcept>
 #include <string>
-#include <cctype>
+#include "ascii.hpp"
 #include <algorithm>
 #include <cmath>
 #include <chrono>
@@ -21,9 +21,7 @@ double get_extra_radiation(int day, double solar_constant) {
 
 double get_extra_radiation(double day, double solar_constant, std::string_view method,
                             int epoch_year, double delta_t) {
-    std::string key(method);
-    for (char& ch : key)
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    const auto key = ascii::lower_copy(method);
     if (key == "asce")
         return solar_constant * (1 + .033 * std::cos(2 * pi / 365 * day));
     if (key == "nrel") {

@@ -1,6 +1,7 @@
 // pvlib-python 0.16.1 spectrum/mismatch.py (LICENSE.pvlib)
 #include <pvlib/spectrum.hpp>
 #include <pvlib/atmosphere.hpp>
+#include "ascii.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -13,9 +14,7 @@ std::vector<double> select(const Table &table, std::optional<std::string> name,
         if (!values.empty())
             throw std::invalid_argument("Ambiguous coefficients");
         if (fold)
-            for (char &x : *name)
-                if (x >= 'A' && x <= 'Z')
-                    x += 'a' - 'A';
+            ascii::to_lower(*name);
         return table.at(*name);
     }
     if (values.size() != size)

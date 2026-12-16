@@ -49,7 +49,7 @@ Weather read_nsrdb_psm4(std::istream &input, bool map) {
     }
     auto &cols = t.columns;
     cols.back() = trim(cols.back());
-    cols.erase(std::remove(cols.begin(), cols.end(), ""), cols.end());
+    std::erase(cols, "");
     while (read(input, row)) {
         if (row.size() == 1 && row[0].empty())
             continue;
