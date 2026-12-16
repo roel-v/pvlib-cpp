@@ -22,7 +22,25 @@ std::string_view trimmed(std::string_view s) {
         return s.substr(0, 0);
     return s.substr(first, s.find_last_not_of(whitespace) - first + 1);
 }
+template <class T> bool parse_number(std::string_view x, T &value) {
+    if (x.starts_with('+')) {
+        x.remove_prefix(1);
+        if (x.starts_with('-'))
+            return false;
+    }
+    if (x.empty())
+        return false;
+    auto end = x.data() + x.size();
+    auto result = std::from_chars(x.data(), end, value);
+    return result.ec == std::errc{} && result.ptr == end;
+}
 } // namespace
+double required_number(std::string_view field) {
+    double value;
+    if (!parse_number(trimmed(field), value))
+        throw std::invalid_argument("Invalid numeric field");
+    return value;
+}
 std::string trim(const std::string &s) { return std::string(trimmed(s)); }
 bool read(std::istream &input, Strings &fields, char sep) {
     fields.clear();
@@ -63,19 +81,15 @@ Value scalar(const std::string &s, bool pan) {
     const auto x = trimmed(s);
     if (!pan && (x.empty() || x == "NaN" || x == "NA"))
         return std::monostate{};
-    const char *start = x.data() + (!x.empty() && x.front() == '+');
-    const char *end = x.data() + x.size();
     if (x.find('.') == x.npos) {
         long long n;
-        auto r = std::from_chars(start, end, n);
-        if (r.ec == std::errc{} && r.ptr == end)
+        if (parse_number(x, n))
             return n;
         if (pan)
             return s;
     }
     double d;
-    auto r = std::from_chars(start, end, d);
-    if (r.ec == std::errc{} && r.ptr == end)
+    if (parse_number(x, d))
         return d;
     return s;
 }

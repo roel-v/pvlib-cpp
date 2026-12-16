@@ -10,12 +10,6 @@ struct Layout {
     std::vector<std::pair<size_t, size_t>> bounds;
 };
 #include "radiation_tables.inc"
-std::int64_t iso(const std::string &x) {
-    return epoch(std::stoi(x.substr(0, 4)), std::stoi(x.substr(5, 2)), std::stoi(x.substr(8, 2)),
-                 x.size() >= 16 ? std::stoi(x.substr(11, 2)) : 0,
-                 x.size() >= 16 ? std::stoi(x.substr(14, 2)) : 0,
-                 x.size() >= 19 ? std::stoi(x.substr(17, 2)) : 0);
-}
 } // namespace
 Weather read_cams(std::istream &in, bool integrated, std::string label, bool map) {
     Weather t;
@@ -32,11 +26,11 @@ Weather read_cams(std::istream &in, bool integrated, std::string label, bool map
         auto key = trim(line.substr(0, pos)), v = trim(line.substr(pos + 2));
         key.erase(0, key.find_first_not_of("# "));
         if (key.starts_with("Latitude"))
-            t.meta["latitude"] = std::stod(v);
+            t.meta["latitude"] = required_number(v);
         else if (key.starts_with("Longitude"))
-            t.meta["longitude"] = std::stod(v);
+            t.meta["longitude"] = required_number(v);
         else if (key.starts_with("Altitude"))
-            t.meta["altitude"] = std::stod(v);
+            t.meta["altitude"] = required_number(v);
         else
             t.meta[key] = v;
     }
@@ -62,7 +56,9 @@ Weather read_cams(std::istream &in, bool integrated, std::string label, bool map
         auto sep = row[0].find('/');
         if (sep == line.npos)
             throw std::invalid_argument("CAMS interval");
-        auto start = iso(row[0]), end = iso(row[0].substr(sep + 1));
+        auto interval = std::string_view(row[0]);
+        auto start = iso_timestamp(interval.substr(0, sep));
+        auto end = iso_timestamp(interval.substr(sep + 1));
         auto stamp = label == "left" ? start : end;
         if (monthly || step == "1d")
             stamp -= (stamp % 86400 + 86400) % 86400;
@@ -124,7 +120,7 @@ Weather read_bsrn(std::istream &in, const Strings &requested) {
     m["TCP/IP no. of station"] = trim(email.substr(0, 15));
     m["e-mail address of station"] = trim(email.substr(std::min<size_t>(15, email.size())));
     auto loc = take();
-    double lat = std::stod(loc.substr(0, 8)), lon = std::stod(loc.substr(8, 8));
+    double lat = required_number(loc.substr(0, 8)), lon = required_number(loc.substr(8, 8));
     m["latitude_bsrn"] = lat;
     m["longitude_bsrn"] = lon;
     m["latitude"] = lat - 90;

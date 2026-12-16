@@ -130,7 +130,7 @@ Weather get_merra2(const Transport &send, double lat, double lon, std::string st
                 throw std::invalid_argument("MERRA metadata");
             meta[line.substr(0, pos)].value = trim(line.substr(pos + 1));
         }
-        auto field = [&](auto k) { return std::stod(std::get<std::string>(meta.at(k).value)); };
+        auto field = [&](auto k) { return required_number(std::get<std::string>(meta.at(k).value)); };
         t.meta["latitude"] = field("lat");
         t.meta["longitude"] = field("lon");
         double fill = field("undef");
@@ -142,7 +142,7 @@ Weather get_merra2(const Transport &send, double lat, double lon, std::string st
                 continue;
             auto &values = samples[timestamp(row[0])];
             values.resize(variables.size());
-            double x = std::stod(row.at(col));
+            double x = required_number(row.at(col));
             if (x != fill)
                 values[i] = map && name == "T2M" ? x - 273.15 : x;
         }

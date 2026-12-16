@@ -31,6 +31,15 @@ int main(int argc, char **argv) {
         }
         throw std::runtime_error("Accepted malformed or over-nested JSON");
     }
+    for (std::string stamp : {"2020010x:0000", "20200101:2561", "20200101:000x"}) {
+        std::istringstream input(R"({"inputs":{},"meta":{"inputs":{}},
+            "outputs":{"hourly":[{"time":")" + stamp + R"(","z":1}]}})");
+        try {
+            read_pvgis_hourly(input, "json");
+            return 2;
+        } catch (const std::invalid_argument &) {
+        }
+    }
 #include "data/pvgis/cases.inc"
     return argc == 2 ? report(2, 34) : report(2, 4);
 }

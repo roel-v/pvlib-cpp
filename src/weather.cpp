@@ -19,6 +19,53 @@ namespace records {
 std::int64_t epoch(int y, int m, int d, int h, int minute, int sec) {
     return calendar::timestamp(y, m, d, h, minute, sec).time_since_epoch().count();
 }
+int digits(std::string_view text, size_t start, size_t width) {
+    if (start > text.size() || width > text.size() - start || !width || width > 9)
+        throw std::invalid_argument("Timestamp field width");
+    int value = 0;
+    for (char c : text.substr(start, width)) {
+        if (c < '0' || c > '9')
+            throw std::invalid_argument("Timestamp digit");
+        value = value * 10 + (c - '0');
+    }
+    return value;
+}
+std::int64_t iso_timestamp(std::string_view text) {
+    auto invalid = [] { throw std::invalid_argument("ISO timestamp"); };
+    if (text.size() < 10 || text[4] != '-' || text[7] != '-')
+        invalid();
+    auto day = epoch(digits(text, 0, 4), digits(text, 5, 2), digits(text, 8, 2));
+    text.remove_prefix(10);
+    if (text.empty())
+        return day;
+    if (text.size() < 6 || (text[0] != 'T' && text[0] != ' ') || text[3] != ':')
+        invalid();
+    int hour = digits(text, 1, 2), minute = digits(text, 4, 2), second = 0;
+    text.remove_prefix(6);
+    if (text.starts_with(':')) {
+        second = digits(text, 1, 2);
+        text.remove_prefix(3);
+        // Provider timestamps are stored at whole-second precision.
+        if (text.starts_with('.')) {
+            text.remove_prefix(1);
+            auto count = text.find_first_not_of("0123456789");
+            if (!count)
+                invalid();
+            text.remove_prefix(std::min(count, text.size()));
+        }
+    }
+    if (hour > 24 || minute >= 60 || second >= 60 || (hour == 24 && (minute || second)))
+        invalid();
+    auto stamp = day + hour * 3600 + minute * 60 + second;
+    if (text.empty() || text == "Z")
+        return stamp;
+    if (text.size() != 6 || (text.front() != '+' && text.front() != '-') || text[3] != ':')
+        invalid();
+    int h = digits(text, 1, 2), m = digits(text, 4, 2);
+    if (h > 23 || m > 59)
+        invalid();
+    return stamp - (text.front() == '+' ? 1 : -1) * (h * 3600 + m * 60);
+}
 void rename(Weather &t, const Mapping &names) {
     for (auto &x : t.columns)
         if (names.count(x))
@@ -140,7 +187,7 @@ Weather read_tmy2(std::istream &input) {
             if (w < 0)
                 row.push_back(x);
             else
-                row.emplace_back(std::stod(x));
+                row.emplace_back(required_number(x));
         }
         if (!y)
             y = int(number(row[0])) + 1900;

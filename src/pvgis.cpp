@@ -21,8 +21,10 @@ const Mapping names{{"G(h)", "ghi"},
 std::int64_t timestamp(const std::string &x) {
     if (x.size() != 13 || x[8] != ':')
         throw std::invalid_argument("PVGIS timestamp");
-    return epoch(std::stoi(x.substr(0, 4)), std::stoi(x.substr(4, 2)), std::stoi(x.substr(6, 2)),
-                 std::stoi(x.substr(9, 2)), std::stoi(x.substr(11, 2)));
+    int h = digits(x, 9, 2), m = digits(x, 11, 2);
+    if (h > 23 || m > 59)
+        throw std::invalid_argument("PVGIS time");
+    return epoch(digits(x, 0, 4), digits(x, 4, 2), digits(x, 6, 2), h, m);
 }
 Weather from_json(std::istream &input, bool tmy) {
     Weather t;
@@ -67,10 +69,10 @@ Weather from_csv(std::istream &in, bool tmy) {
         return trim(s.substr(i + 1));
     };
     for (auto key : {"latitude", "longitude", "elevation"})
-        inputs[key].value = std::stod(value(take()));
+        inputs[key].value = required_number(value(take()));
     if (tmy) {
         if (auto s = take(); s.starts_with("Irradiance Time Offset")) {
-            inputs["irradiance time offset"].value = std::stod(value(s));
+            inputs["irradiance time offset"].value = required_number(value(s));
             take();
         }
         for (int i = 0; i < 12; ++i) {

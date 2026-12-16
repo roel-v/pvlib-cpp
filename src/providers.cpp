@@ -18,16 +18,7 @@ std::string decimal(double x) {
     return std::string(buf, result.ptr);
 }
 std::int64_t timestamp(const std::string &s) {
-    auto date = epoch(std::stoi(s.substr(0, 4)), std::stoi(s.substr(5, 2)),
-                      std::stoi(s.substr(8, 2)), s.size() >= 16 ? std::stoi(s.substr(11, 2)) : 0,
-                      s.size() >= 16 ? std::stoi(s.substr(14, 2)) : 0,
-                      s.size() >= 19 ? std::stoi(s.substr(17, 2)) : 0);
-    auto pos = s.find_first_of("+-", 10);
-    if (pos != s.npos) {
-        int h = std::stoi(s.substr(pos + 1, 2)), m = std::stoi(s.substr(pos + 4, 2));
-        date -= (s[pos] == '+' ? 1 : -1) * (h * 3600 + m * 60);
-    }
-    return date;
+    return iso_timestamp(s);
 }
 void apply_mapping(Weather &t, const std::vector<ParameterMap> &mappings) {
     for (auto &m : mappings) {
