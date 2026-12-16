@@ -95,9 +95,15 @@ double interp(double a, const Values &x, const Values &y, std::string_view metho
         if (!std::isfinite(x[i]) || !std::isfinite(y[i]) || y[i] < 0 || (i && x[i] <= x[i - 1]))
             throw std::invalid_argument("Invalid reference data");
     std::optional<Spline> spline;
-    if (k)
+    if (k > 1)
         spline.emplace(x, y, k);
     auto evaluate = [&](double t) {
+        if (k == 1) {
+            // Continue the outer segments for extrapolation, including normalization at zero.
+            auto right = std::lower_bound(x.begin() + 1, x.end() - 1, t) - x.begin();
+            double fraction = (t - x[right - 1]) / (x[right] - x[right - 1]);
+            return std::lerp(y[right - 1], y[right], fraction);
+        }
         if (spline)
             return (*spline)(t);
         if ((method == "previous" && t < x.front()) || (method == "next" && t > x.back()))

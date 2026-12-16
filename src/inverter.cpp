@@ -1,5 +1,6 @@
 // From pvlib-python 0.16.1 inverter.py and transformer.py. See LICENSE.pvlib.
 #include <pvlib/inverter.hpp>
+#include "least_squares.hpp"
 #include <algorithm>
 #include <numeric>
 #include <cmath>
@@ -51,11 +52,22 @@ double pvwatts_multi(const std::vector<double> &powers, double rating, double no
     return pvwatts(std::accumulate(powers.begin(), powers.end(), 0.), rating, nominal, ref);
 }
 Sandia fit_sandia(const std::vector<Measurement> &rows, double rating, double night) {
+    auto solve = [](const ivtools::Matrix &design, const std::vector<double> &response,
+                    const char *error) {
+        if (!std::all_of(response.begin(), response.end(), [](double x) { return std::isfinite(x); }))
+            throw std::invalid_argument(error);
+        try {
+            return ivtools::least_squares(design, response);
+        } catch (const std::runtime_error &) {
+            throw std::invalid_argument(error);
+        }
+    };
     // Center DC powers before fitting each quadratic.
     std::array<double, 3> voltage, dc, start, curvature;
     int idx = 0;
     for (auto level : {"Vmin", "Vnom", "Vmax"}) {
-        double n = 0, v = 0, mx = 0, my = 0;
+        size_t n = 0;
+        double v = 0, mx = 0, my = 0;
         for (auto &row : rows)
             if (row.level == level) {
                 v += row.voltage;
@@ -68,22 +80,19 @@ Sandia fit_sandia(const std::vector<Measurement> &rows, double rating, double ni
         voltage[idx] = v / n;
         mx /= n;
         my /= n;
-        double xx = 0, xxx = 0, xxxx = 0, xy = 0, xxy = 0;
+        ivtools::Matrix design(n, 3);
+        std::vector<double> response;
+        response.reserve(n);
         for (auto &row : rows)
             if (row.level == level) {
-                double x = row.dc - mx, y = row.ac - my;
-                xx += x * x;
-                xxx += x * x * x;
-                xxxx += x * x * x * x;
-                xy += x * y;
-                xxy += x * x * y;
+                double x = row.dc - mx;
+                design.row(response.size()) << 1., x, x * x;
+                response.push_back(row.ac - my);
             }
-        double det = xx * (xxxx - xx * xx / n) - xxx * xxx;
-        if (!(det > 0))
-            throw std::invalid_argument("Singular inverter data");
-        double a = (xx * xxy - xxx * xy) / det, b = (xy - a * xxx) / xx;
+        auto coefficients = solve(design, response, "Singular inverter data");
+        double a = coefficients[2], b = coefficients[1];
         auto root = [&](double power) {
-            double c = my - a * xx / n - power;
+            double c = my + coefficients[0] - power;
             return mx - 2 * c / (b + std::sqrt(b * b - 4 * a * c));
         };
         dc[idx] = root(rating);
@@ -91,20 +100,12 @@ Sandia fit_sandia(const std::vector<Measurement> &rows, double rating, double ni
         curvature[idx] = a;
         ++idx;
     }
+    ivtools::Matrix trend(3, 2);
+    for (int i = 0; i < 3; ++i)
+        trend.row(i) << 1., voltage[i] - voltage[1];
     auto fit = [&](const std::array<double, 3> &y) {
-        double sum = 0, squares = 0, sy = 0, cross = 0;
-        for (int i = 0; i < 3; ++i) {
-            double x = voltage[i] - voltage[1];
-            sum += x;
-            squares += x * x;
-            sy += y[i];
-            cross += x * y[i];
-        }
-        double det = 3 * squares - sum * sum;
-        if (!(det > 0))
-            throw std::invalid_argument("Need distinct voltages");
-        double slope = (3 * cross - sum * sy) / det, offset = (sy - slope * sum) / 3;
-        return std::pair<double, double>{offset, slope / offset};
+        auto line = solve(trend, {y.begin(), y.end()}, "Need distinct voltages");
+        return std::pair<double, double>{line[0], line[1] / line[0]};
     };
     auto [pd, c1] = fit(dc);
     auto [ps, c2] = fit(start);

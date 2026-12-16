@@ -83,9 +83,8 @@ static Pair robust(const Values &x, const Values &y) {
     Pair result{};
     double prev = missing;
     Matrix m(x.size(), 2);
-    Values rhs(x.size());
+    Values rhs(x.size()), res(x.size()), work(x.size());
     for (int it = 0; it < 50; ++it) {
-        Values res;
         for (size_t j = 0; j < x.size(); ++j) {
             double w = std::sqrt(weights[j]);
             m.row(j) << w, w * x[j];
@@ -96,13 +95,17 @@ static Pair robust(const Values &x, const Values &y) {
         double ss = 0;
         for (size_t j = 0; j < x.size(); ++j) {
             double r = std::abs(y[j] - p[0] - p[1] * x[j]);
-            res.push_back(r);
+            if (!std::isfinite(r))
+                throw std::runtime_error("Nonfinite Huber residual");
+            res[j] = r;
             ss += weights[j] * r * r;
         }
-        auto sorted = res;
-        std::sort(sorted.begin(), sorted.end());
-        size_t n = x.size();
-        double scale = .5 * (sorted[n / 2] + sorted[(n - 1) / 2]) / .6744897501960817;
+        work = res;
+        size_t n = work.size();
+        auto middle = work.begin() + n / 2;
+        std::nth_element(work.begin(), middle, work.end());
+        double lower = n % 2 ? *middle : *std::max_element(work.begin(), middle);
+        double scale = .5 * (*middle + lower) / .6744897501960817;
         if (!scale || n <= 2)
             break;
         double dev = 0;

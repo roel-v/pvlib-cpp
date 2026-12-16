@@ -31,6 +31,14 @@ int main(int argc, char **) {
         if (!(std::abs(1366.1 / (au * au) - 1383.636203) < 10))
             return 1;
     }
+    for (double tol : {0., 1., NAN * 1.}) {
+        try {
+            calc_time([](auto &, double, auto) -> double { throw std::runtime_error("callback"); },
+                      0, tol == 1 ? -1 : 1, site, "alt", 0, tol);
+            return 2;
+        } catch (const std::invalid_argument &) {
+        }
+    }
     auto root =
         calc_time([](auto &, double d, auto) { return d - 25567.5; }, -100, 100, site, "alt", 0);
     if (std::abs(root) > 2e-6)

@@ -146,9 +146,15 @@ Series hsu(const Series &t, const Series &rain, double threshold, const Series &
 Series kimber(const Series &t, const Series &rain, double threshold, double rate, double grace_days,
               double maximum, const Series &washes, double initial, double window_hours) {
     auto out = rolling(t, rain, window_hours * 3600);
-    for (double x : washes)
-        if (!std::binary_search(t.begin(), t.end(), x))
+    std::vector<unsigned char> washed(washes.empty() ? 0 : t.size());
+    for (double x : washes) {
+        if (!std::isfinite(x))
+            throw std::invalid_argument("Nonfinite wash timestamp");
+        auto pos = std::lower_bound(t.begin(), t.end(), x);
+        if (pos == t.end() || *pos != x)
             throw std::invalid_argument("Wash timestamp outside series");
+        washed[pos - t.begin()] = 1;
+    }
     double total = initial, removed = 0, last = -INFINITY;
     for (size_t i = 0; i < t.size(); ++i) {
         if (i)
@@ -156,7 +162,7 @@ Series kimber(const Series &t, const Series &rain, double threshold, double rate
         if (out[i] > threshold)
             last = t[i];
         if (last == t[i] || last > t[i] - grace_days * 86400 ||
-            std::find(washes.begin(), washes.end(), t[i]) != washes.end())
+            (!washed.empty() && washed[i]))
             removed = total;
         out[i] = total - removed < maximum ? total - removed : maximum;
     }

@@ -43,5 +43,10 @@ for label,rating in [('meas',333000.),('sim',1000.)]:
     rows.append(f'auto fit=fit_sandia({literal(inputs)},{rating},1);')
     for key,v in result.items():
         emit('fit_sandia.'+key,'fit.'+key,v)
+    for fraction in (.1, .5, .9):
+        voltage = result['Vdco']
+        power = rating * fraction
+        emit('fit_sandia.prediction', f'sandia({voltage},{power},fit)',
+             inv.sandia(voltage, power, result))
     rows.append('}')
 save()

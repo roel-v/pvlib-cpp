@@ -39,9 +39,10 @@ double calc_time(const EphemEngine &engine, double lower, double upper, const Ob
             throw std::domain_error("Nonfinite attribute");
         return x;
     };
-    double a = djd(lower), b = djd(upper), fa = f(a), fb = f(b);
-    if (!(tol > 0) || a > b)
+    if (!std::isfinite(lower) || !std::isfinite(upper) || !std::isfinite(tol) ||
+        !(tol > 0) || lower > upper)
         throw std::invalid_argument("Time interval");
+    double a = djd(lower), b = djd(upper), fa = f(a), fb = f(b);
     if (!fa)
         return seconds(a);
     if (!fb)
