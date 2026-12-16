@@ -5,160 +5,192 @@
 #include <format>
 #include <algorithm>
 #include <cmath>
+
 namespace pvlib::iotools {
+
 using namespace service;
-Weather empty_bsrn(const Strings &);
+Weather empty_bsrn(const Strings&);
 
 namespace {
-Weather archive(const Transport &send, int kind, std::string station, std::string start,
-                std::string end, std::string type, bool map, Strings records) {
-    static const std::string bases[] = {"https://gml.noaa.gov/aftp/data/radiation/solrad/",
-                                        "https://gml.noaa.gov/aftp/data/radiation/surfrad/",
-                                        "http://solardata.uoregon.edu/download/Archive/",
-                                        "ftp://ftp.bsrn.awi.de/"};
-    if (kind != 2)
-        ascii::to_lower(station);
-    Weather all;
-    Strings files, missing;
-    auto first = timestamp(start.substr(0, 10)), last = timestamp(end.substr(0, 10));
-    if (kind >= 2)
-        first = timestamp(start.substr(0, 7) + "-01");
-    for (auto s = first; s <= last; s += 86400) {
-        auto date = tools::TimeZone{}.local(double(s));
-        if (kind >= 2 && date.day != 1)
-            continue;
-        auto y = std::format("{:02}", date.year % 100), m = std::format("{:02}", date.month);
-        std::string file = kind == 3   ? station + m + y + ".dat.gz"
-                           : kind == 2 ? station + type + y + m + ".txt"
-                                       : station + "/" + std::to_string(date.year) + "/" + station +
-                                             y + std::format("{:03}.dat", tools::day_of_year(date));
-        files.push_back(file);
-        auto res = send({bases[kind] + (kind == 3 ? station + "/" : "") + file});
-        if (res.status >= 400) {
-            if (kind == 3 && res.status != 404 && res.status != 550)
-                throw ProviderError(res.status);
-            missing.push_back(file);
-            continue;
-        }
-        std::istringstream input(res.body);
-        auto t = kind == 3   ? read_bsrn(input, records)
-                 : kind == 2 ? read_srml(input, map)
-                 : kind == 1 ? read_surfrad(input, true)
-                             : read_solrad(input, station == "msn");
-        if (all.columns.empty())
-            all.columns = t.columns;
-        if (all.columns != t.columns)
-            throw std::invalid_argument("Archive columns changed");
-        all.meta = std::move(t.meta);
-        all.offset_seconds = t.offset_seconds;
-        all.utc.insert(all.utc.end(), t.utc.begin(), t.utc.end());
-        for (auto &row : t.rows)
-            all.rows.push_back(std::move(row));
-    }
-    if (kind == 3) {
-        if (all.columns.empty())
-            return empty_bsrn(records);
-        return all;
-    }
-    if (files.size() == missing.size())
-        throw std::invalid_argument("No available files");
-    all.meta["filenames"] = files;
-    all.meta["station"] = station;
-    if (kind == 2)
-        all.meta["filetype"] = type;
-    return all;
+
+Weather archive(const Transport& send, int kind, std::string station, std::string start,
+	std::string end, std::string type, bool map, Strings records)
+{
+	static const std::string bases[] = { "https://gml.noaa.gov/aftp/data/radiation/solrad/",
+		"https://gml.noaa.gov/aftp/data/radiation/surfrad/",
+		"http://solardata.uoregon.edu/download/Archive/",
+		"ftp://ftp.bsrn.awi.de/" };
+	if (kind != 2) {
+		ascii::to_lower(station);
+	}
+	Weather all;
+	Strings files, missing;
+	auto first = timestamp(start.substr(0, 10)), last = timestamp(end.substr(0, 10));
+	if (kind >= 2) {
+		first = timestamp(start.substr(0, 7) + "-01");
+	}
+	for (auto s = first; s <= last; s += 86400) {
+		auto date = tools::TimeZone{}.local(static_cast<double>(s));
+		if (kind >= 2 && date.day != 1) {
+			continue;
+		}
+		auto y = std::format("{:02}", date.year % 100), m = std::format("{:02}", date.month);
+		std::string file = kind == 3 ? station + m + y + ".dat.gz"
+			: kind == 2				 ? station + type + y + m + ".txt"
+									 : station + "/" + std::to_string(date.year) + "/" + station +
+				y + std::format("{:03}.dat", tools::day_of_year(date));
+		files.push_back(file);
+		auto res = send({ bases[kind] + (kind == 3 ? station + "/" : "") + file });
+		if (res.status >= 400) {
+			if (kind == 3 && res.status != 404 && res.status != 550) {
+				throw ProviderError(res.status);
+			}
+			missing.push_back(file);
+			continue;
+		}
+		std::istringstream input(res.body);
+		auto t = kind == 3 ? read_bsrn(input, records)
+			: kind == 2	   ? read_srml(input, map)
+			: kind == 1	   ? read_surfrad(input, true)
+						   : read_solrad(input, station == "msn");
+		if (all.columns.empty()) {
+			all.columns = t.columns;
+		}
+		if (all.columns != t.columns) {
+			throw std::invalid_argument("Archive columns changed");
+		}
+		all.meta = std::move(t.meta);
+		all.offset_seconds = t.offset_seconds;
+		all.utc.insert(all.utc.end(), t.utc.begin(), t.utc.end());
+		for (auto& row : t.rows) {
+			all.rows.push_back(std::move(row));
+		}
+	}
+	if (kind == 3) {
+		if (all.columns.empty()) {
+			return empty_bsrn(records);
+		}
+		return all;
+	}
+	if (files.size() == missing.size()) {
+		throw std::invalid_argument("No available files");
+	}
+	all.meta["filenames"] = files;
+	all.meta["station"] = station;
+	if (kind == 2) {
+		all.meta["filetype"] = type;
+	}
+	return all;
 }
+
 } // namespace
-Weather get_solrad(const Transport &send, std::string station, std::string start, std::string end) {
-    return archive(send, 0, station, start, end, "", true, {});
+
+Weather get_solrad(const Transport& send, std::string station, std::string start, std::string end)
+{
+	return archive(send, 0, station, start, end, "", true, {});
 }
-Weather get_surfrad(const Transport &send, std::string station, std::string start, std::string end,
-                    bool map) {
-    return archive(send, 1, station, start, end, "", true, {});
+
+Weather get_surfrad(const Transport& send, std::string station, std::string start, std::string end,
+	bool map)
+{
+	return archive(send, 1, station, start, end, "", true, {});
 }
-Weather get_srml(const Transport &send, std::string station, std::string start, std::string end,
-                 std::string type, bool map) {
-    return archive(send, 2, station, start, end, type, map, {});
+
+Weather get_srml(const Transport& send, std::string station, std::string start, std::string end,
+	std::string type, bool map)
+{
+	return archive(send, 2, station, start, end, type, map, {});
 }
-Weather get_bsrn(const Transport &send, std::string station, std::string start, std::string end,
-                 Strings records) {
-    return archive(send, 3, station, start, end, "", true, records);
+
+Weather get_bsrn(const Transport& send, std::string station, std::string start, std::string end,
+	Strings records)
+{
+	return archive(send, 3, station, start, end, "", true, records);
 }
-Weather get_nasa_power(const Transport &send, double lat, double lon, std::string start,
-                       std::string end, Strings variables, bool map, Parameters options) {
-    static const Mapping names{{"ALLSKY_SFC_SW_DWN", "ghi"},
-                               {"ALLSKY_SFC_SW_DIFF", "dhi"},
-                               {"ALLSKY_SFC_SW_DNI", "dni"},
-                               {"ALLSKY_SRF_ALB", "albedo"},
-                               {"ALLSKY_SFC_LW_DWN", "longwave_down"},
-                               {"CLRSKY_SFC_SW_DIFF", "dhi_clear"},
-                               {"CLRSKY_SFC_SW_DNI", "dni_clear"},
-                               {"CLRSKY_SFC_SW_DWN", "ghi_clear"},
-                               {"PS", "pressure"},
-                               {"RH2M", "relative_humidity"},
-                               {"T2M", "temp_air"},
-                               {"T2MDEW", "temp_dew"},
-                               {"TQV", "precipitable_water"},
-                               {"TOA_SW_DWN", "ghi_extra"},
-                               {"WS2M", "wind_speed_2m"},
-                               {"WS10M", "wind_speed"}};
-    std::string vars;
-    for (auto name : variables) {
-        for (auto &[a, b] : names)
-            if (name == b) {
-                name = a;
-                break;
-            }
-        if (!vars.empty())
-            vars += ',';
-        vars += name;
-    }
-    auto date = [](std::string s) { return s.substr(0, 4) + s.substr(5, 2) + s.substr(8, 2); };
-    options.insert({{"latitude", decimal(lat)},
-                    {"longitude", decimal(lon)},
-                    {"start", date(start)},
-                    {"end", date(end)},
-                    {"community", "re"},
-                    {"parameters", vars},
-                    {"format", "json"},
-                    {"header", "True"},
-                    {"time-standard", "utc"}});
-    auto j =
-        parse_json(fetch(send, {"https://power.larc.nasa.gov/api/temporal/hourly/point", options}));
-    Weather t;
-    const auto &coords = j.at("geometry").at("coordinates");
-    auto &data = j.at("properties").at("parameter");
-    for (const auto &[key, value] : j.at("header").items())
-        t.meta[key] = json_value(value);
-    for (auto key : {"times", "parameters"})
-        t.nested_meta.children[key] = json_property(j.at(key));
-    t.meta["longitude"] = json_value(coords.at(0));
-    t.meta["latitude"] = json_value(coords.at(1));
-    t.meta["altitude"] = json_value(coords.at(2));
-    double fill = number(t.meta.at("fill_value"));
-    for (const auto &[key, column] : data.items())
-        t.columns.push_back(key);
-    if (map)
-        rename(t, names);
-    std::map<std::string, size_t> indices;
-    size_t i = 0;
-    for (const auto &col : data) {
-        for (const auto &[x, item] : col.items()) {
-            if (!indices.count(x)) {
-                indices[x] = t.rows.size();
-                t.rows.emplace_back(t.columns.size());
-                t.utc.push_back(epoch(std::stoi(x.substr(0, 4)), std::stoi(x.substr(4, 2)),
-                                      std::stoi(x.substr(6, 2)), std::stoi(x.substr(8, 2))));
-            }
-            const auto v = json_value(item);
-            if (!v.index() || number(v) == fill)
-                continue;
-            t.rows[indices.at(x)][i] = number(v) * (t.columns[i] == "pressure"             ? 1000
-                                                    : t.columns[i] == "precipitable_water" ? .1
-                                                                                           : 1);
-        }
-        ++i;
-    }
-    return t;
+
+Weather get_nasa_power(const Transport& send, double lat, double lon, std::string start,
+	std::string end, Strings variables, bool map, Parameters options)
+{
+	static const Mapping names{ { "ALLSKY_SFC_SW_DWN", "ghi" },
+		{ "ALLSKY_SFC_SW_DIFF", "dhi" },
+		{ "ALLSKY_SFC_SW_DNI", "dni" },
+		{ "ALLSKY_SRF_ALB", "albedo" },
+		{ "ALLSKY_SFC_LW_DWN", "longwave_down" },
+		{ "CLRSKY_SFC_SW_DIFF", "dhi_clear" },
+		{ "CLRSKY_SFC_SW_DNI", "dni_clear" },
+		{ "CLRSKY_SFC_SW_DWN", "ghi_clear" },
+		{ "PS", "pressure" },
+		{ "RH2M", "relative_humidity" },
+		{ "T2M", "temp_air" },
+		{ "T2MDEW", "temp_dew" },
+		{ "TQV", "precipitable_water" },
+		{ "TOA_SW_DWN", "ghi_extra" },
+		{ "WS2M", "wind_speed_2m" },
+		{ "WS10M", "wind_speed" } };
+	std::string vars;
+	for (auto name : variables) {
+		for (auto& [a, b] : names) {
+			if (name == b) {
+				name = a;
+				break;
+			}
+		}
+		if (!vars.empty()) {
+			vars += ',';
+		}
+		vars += name;
+	}
+	auto date = [](std::string s) { return s.substr(0, 4) + s.substr(5, 2) + s.substr(8, 2); };
+	options.insert({ { "latitude", decimal(lat) },
+		{ "longitude", decimal(lon) },
+		{ "start", date(start) },
+		{ "end", date(end) },
+		{ "community", "re" },
+		{ "parameters", vars },
+		{ "format", "json" },
+		{ "header", "True" },
+		{ "time-standard", "utc" } });
+	auto j =
+		parse_json(fetch(send, { "https://power.larc.nasa.gov/api/temporal/hourly/point", options }));
+	Weather t;
+	const auto& coords = j.at("geometry").at("coordinates");
+	auto& data = j.at("properties").at("parameter");
+	for (const auto& [key, value] : j.at("header").items()) {
+		t.meta[key] = json_value(value);
+	}
+	for (auto key : { "times", "parameters" }) {
+		t.nested_meta.children[key] = json_property(j.at(key));
+	}
+	t.meta["longitude"] = json_value(coords.at(0));
+	t.meta["latitude"] = json_value(coords.at(1));
+	t.meta["altitude"] = json_value(coords.at(2));
+	double fill = number(t.meta.at("fill_value"));
+	for (const auto& [key, column] : data.items()) {
+		t.columns.push_back(key);
+	}
+	if (map) {
+		rename(t, names);
+	}
+	std::map<std::string, size_t> indices;
+	size_t i = 0;
+	for (const auto& col : data) {
+		for (const auto& [x, item] : col.items()) {
+			if (!indices.count(x)) {
+				indices[x] = t.rows.size();
+				t.rows.emplace_back(t.columns.size());
+				t.utc.push_back(epoch(std::stoi(x.substr(0, 4)), std::stoi(x.substr(4, 2)),
+					std::stoi(x.substr(6, 2)), std::stoi(x.substr(8, 2))));
+			}
+			const auto v = json_value(item);
+			if (!v.index() || number(v) == fill) {
+				continue;
+			}
+			t.rows[indices.at(x)][i] = number(v) * (t.columns[i] == "pressure" ? 1000 : t.columns[i] == "precipitable_water" ? .1
+																															 : 1);
+		}
+		++i;
+	}
+	return t;
 }
+
 } // namespace pvlib::iotools

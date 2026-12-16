@@ -190,4 +190,3 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
         set_tests_properties(utc_dc_wrong_reference PROPERTIES WILL_FAIL TRUE)
     endif()
 endif()
-

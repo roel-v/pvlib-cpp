@@ -67,4 +67,3 @@ for t, lat, lon, alt, pressure, temp in [
         reference.__name__ = "full_eot" if field == "equation_of_time" else field
         case(reference, t, lat, lon, alt, pressure, temp)
 save()
-

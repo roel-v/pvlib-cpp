@@ -64,4 +64,3 @@ def fields(fn, *args, vector=False, **kwargs):
         value = np.asarray(result[field]).item()
         rows.append(f'check("{name}", {counts[name]}, {call}.{field}, {literal(value)});')
         counts[name] += 1
-
