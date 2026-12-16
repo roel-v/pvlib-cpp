@@ -99,3 +99,9 @@ Angles are degrees. Use a single absolute limit or a pair of asymmetric limits.
 `pvlib/modelchain.hpp` exposes typed Location and PVSystem inputs plus ModelChain and results. Pass one row of numeric maps per UTC timestamp. A shared weather map can drive all arrays. POA and effective inputs require one map per array. Use `tools/export_altitude.py` for an external elevation grid. `complete_irradiance` follows upstream estimates including potentially negative or excessive GHI or DHI.
 
 `pvlib/providers.hpp` uses caller-supplied transport. Supply ISO UTC dates, HTTP request handling, authentication, and decompressed BSRN/ERA5 responses. Tests only use synthetic or offline data. `pvlib/astronomy.hpp` supports optional external engine callbacks.
+
+## Upstream regression tests
+
+[The upstream test ledger and replay](tests/upstream/README.md) track individual pytest cases. The native suites run through CTest.
+
+`PVSystem::get_cell_temperature_series` accepts timestamps in seconds, one POA series per array and either shared `Values` or per-array `ArraySeries` for air temperature and wind. Outputs follow array order. Use `tools::normalize_max2one(column, true)` to ignore missing values when finding a pandas column maximum. The default retains NumPy NaN propagation. The standalone `snow::fully_covered_nrel` follows signed time intervals on irregular records. Cumulative sliding and rolling rainfall still require increasing timestamps.

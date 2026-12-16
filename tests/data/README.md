@@ -280,3 +280,8 @@ Use the isolated CPython 3.12.1 environment above. Install the verification depe
 From the C++ repository root run `python tests/reference/verify_all.py <extracted-pvlib-0.16.1-root> <new-scratch-directory>`. The destination must be absent and outside the checkout. This runs all 63 generators, including batch SPA and direct ModelChain stages, and reproduces eight source tables. It checks the file lists and compares SHA-256 for 138 files. It does not update the baseline.
 
 From the extracted Python source root run `python -m pytest -q -p no:cacheprovider tests -m "not remote_data" --disable-warnings` to check the upstream baseline. Run CTest separately in each native configuration. See the [verification report](../../docs/port-status.md) for the extra checks requiring external files or engines.
+
+## Parameterized upstream tests
+
+Run the [separate pytest replay verification](../upstream/README.md) in addition to verify_all.py. The replay has its own ledger and negative control.
+For the 444 follow-up cases, run the [ledger audit and original fixture comparisons](../upstream/README.md#reproduce-the-follow-up) as well. The native executables are built with the tests. The original data adapters require the pinned archive at verification time.
