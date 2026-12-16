@@ -10,10 +10,10 @@ static Thresholds infer_thresholds(double dt) {
         throw std::invalid_argument("Expected interval from 1 to 30 minutes");
     auto interp = [dt](double a, double b, double c, double d) {
         if (dt <= 5)
-            return a + (b - a) / 4 * (dt - 1);
+            return std::lerp(a, b, (dt - 1) / 4);
         if (dt <= 15)
-            return b + (c - b) / 10 * (dt - 5);
-        return c + (d - c) / 15 * (dt - 15);
+            return std::lerp(b, c, (dt - 5) / 10);
+        return std::lerp(c, d, (dt - 15) / 15);
     };
     return {
         interp(50, 60, 90, 120), 75, interp(60, 65, 75, 90), -45, 80, interp(.005, .01, .032, .07),
@@ -40,7 +40,6 @@ Detection detect_clearsky(const std::vector<double> &y, const std::vector<double
     };
     std::vector<Stats> stats(n - w + 1);
     auto maximum = [](double a, double b) { return std::isnan(b) ? b : std::max(a, b); };
-    auto length = [step](double d) { return std::sqrt(d * d + step * step); };
     for (size_t i = 0; i < stats.size(); ++i) {
         auto &s = stats[i];
         double mean = 0;
@@ -51,7 +50,7 @@ Detection detect_clearsky(const std::vector<double> &y, const std::vector<double
             s.px = maximum(s.px, x[j]);
             if (j > i) {
                 double dy = y[j] - y[j - 1];
-                s.length += length(dy);
+                s.length += std::hypot(dy, step);
                 mean += dy / step;
             }
         }
@@ -73,7 +72,7 @@ Detection detect_clearsky(const std::vector<double> &y, const std::vector<double
             size_t k = i + w / 2;
             double line = 0, largest = 0;
             for (size_t j = i + 1; j < i + w; ++j) {
-                line += length(a * x[j] - a * x[j - 1]);
+                line += std::hypot(a * x[j] - a * x[j - 1], step);
                 largest = maximum(largest, std::abs((y[j] - a * x[j]) - (y[j - 1] - a * x[j - 1])));
             }
             r.line_length[k] = s.length - line;

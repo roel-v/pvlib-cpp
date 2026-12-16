@@ -1,6 +1,7 @@
 // Adapted from pvlib-python v0.16.1 albedo.py and irradiance.py. See LICENSE.pvlib.
 #include <pvlib/irradiance.hpp>
 #include <pvlib/tools.hpp>
+#include "ascii.hpp"
 #include <algorithm>
 #include <limits>
 #include <map>
@@ -170,13 +171,6 @@ Sky perez_flux(double tilt, double facing, double dhi, double dni, double extra,
     return {total, dhi * iso, dhi * circum, dhi * horizon};
 }
 
-std::string lower(std::string_view model) {
-    std::string name(model);
-    for (char &c : name)
-        if ('A' <= c && c <= 'Z')
-            c += 'a' - 'A';
-    return name;
-}
 } // namespace
 
 double perez(double t, double f, double d, double b, double extra, double z, double az, double am,
@@ -194,7 +188,7 @@ double perez_driesse(double t, double f, double d, double b, double extra, doubl
 Sky sky_components(double t, double f, double z, double az, double b, double g, double d,
                    std::optional<double> extra, std::optional<double> am, std::string_view model,
                    std::string_view table) {
-    const auto name = lower(model);
+    const auto name = ascii::lower_copy(model);
     if (name == "isotropic") {
         const double sky = isotropic(t, d);
         return {sky, sky, 0, 0};
@@ -222,7 +216,7 @@ Sky sky_components(double t, double f, double z, double az, double b, double g, 
 double get_sky_diffuse(double t, double f, double z, double az, double b, double g, double d,
                        std::optional<double> extra, std::optional<double> am,
                        std::string_view model, std::string_view table) {
-    const auto name = lower(model);
+    const auto name = ascii::lower_copy(model);
     if (name == "king")
         return king(t, d, g, z);
     if (name == "klucher")

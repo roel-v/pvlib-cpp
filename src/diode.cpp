@@ -3,6 +3,7 @@
 #include "lambert.hpp"
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace pvlib::pvsystem {
 Diode calcparams_desoto(double g, double t, double alpha, double a, double il, double i0, double sh,
@@ -26,14 +27,14 @@ Diode calcparams_pvsyst(double g, double t, double alpha, double gamma, double m
     gamma += mu * (t - tr);
     t += 273.15;
     tr += 273.15;
-    double base = std::max((sh - sh0 * std::exp(-exponent)) / (1 - std::exp(-exponent)), 0.);
+    double base = std::max((sh - sh0 * std::exp(-exponent)) / -std::expm1(-exponent), 0.);
     return {g / ref * (il + alpha * (t - tr)),
             i0 * std::pow(t / tr, 3) * std::exp(q * eg / (k * gamma) * (1 / tr - 1 / t)), rs,
             base + (sh0 - base) * std::exp(-exponent * g / ref), gamma * k / q * cells * t};
 }
 } // namespace pvlib::pvsystem
 namespace pvlib::singlediode {
-double estimate_voc(double il, double i0, double a) { return a * std::log(il / i0 + 1); }
+double estimate_voc(double il, double i0, double a) { return a * std::log1p(il / i0); }
 Bishop bishop88(double vd, double il, double i0, double rs, double sh, double a, double loss,
                 double built, double factor, double voltage, double exponent) {
     double r = loss > 0 ? il * loss / (built - vd) : 0;
@@ -54,7 +55,7 @@ Bishop bishop88(double vd, double il, double i0, double rs, double sh, double a,
 pvsystem::Points batzelis(double il, double i0, double rs, double sh, double a) {
     if (!(il > 0))
         return {};
-    double w = detail::positive_w(std::exp(1.) * il / i0);
+    double w = detail::positive_w(std::numbers::e * il / i0);
     double imp = il * (1 - 1 / w) - a * (w - 1) / sh;
     double vmp = a * (w - 1) - rs * imp;
     return {il / (rs / sh + 1), imp, a * std::log(il / i0), vmp, imp * vmp};

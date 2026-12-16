@@ -42,7 +42,7 @@ std::vector<double> fuentes(const std::vector<Weather> &samples, double noct, do
                             : .86 / std::sqrt(re) * density * wind * 1007 / std::pow(.71, .67);
         double gr = 9.8 / t * delta * std::pow(x, 3) / (vis * vis) * tools::sind(tilt);
         double free_heat = .21 * std::pow(gr * .71, .32) * cond / x;
-        return std::pow(std::pow(free_heat, 3) + std::pow(forced, 3), 1. / 3);
+        return std::cbrt(std::pow(free_heat, 3) + std::pow(forced, 3));
     };
     const double rad = emiss * 5.669e-8, ref = 293.15, n = noct + 273.15;
     auto exchange = [rad](double a, double b) { return rad * (a * a + b * b) * (a + b); };

@@ -1,42 +1,20 @@
 // ADR defaults and objective from pvlib-python 0.16.1 pvarray.py. See LICENSE.pvlib.
 // Local damped Gauss-Newton solver with analytic derivatives.
 #include <pvlib/pvarray.hpp>
+#include <Eigen/LU>
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
 namespace pvlib::pvarray {
 namespace {
 using Row = std::array<double, 5>;
-using Matrix = std::array<Row, 5>;
+using Vector = Eigen::Matrix<double, 5, 1>;
+using Matrix = Eigen::Matrix<double, 5, 5>;
 struct System {
-    Matrix curvature{};
-    Row gradient{};
+    Matrix curvature = Matrix::Zero();
+    Vector gradient = Vector::Zero();
     double cost = 0;
 };
-Row solve(Matrix m, Row b) {
-    for (int i = 0; i < 5; ++i) {
-        int k = i;
-        for (int j = i + 1; j < 5; ++j)
-            if (std::abs(m[j][i]) > std::abs(m[k][i]))
-                k = j;
-        std::swap(m[i], m[k]);
-        std::swap(b[i], b[k]);
-        if (m[i][i] == 0)
-            throw std::runtime_error("Singular ADR fit");
-        for (int j = i + 1; j < 5; ++j) {
-            double ratio = m[j][i] / m[i][i];
-            for (int r = i; r < 5; ++r)
-                m[j][r] -= ratio * m[i][r];
-            b[j] -= ratio * b[i];
-        }
-    }
-    for (int i = 4; i >= 0; --i) {
-        for (int j = i + 1; j < 5; ++j)
-            b[i] -= m[i][j] * b[j];
-        b[i] /= m[i][i];
-    }
-    return b;
-}
 } // namespace
 Adr fit_pvefficiency_adr(const std::vector<double> &g, const std::vector<double> &t,
                          const std::vector<double> &eta) {
@@ -68,7 +46,7 @@ Adr fit_pvefficiency_adr(const std::vector<double> &g, const std::vector<double>
             for (int j = 0; j < 5; ++j) {
                 sys.gradient[j] += jac[j] * s * residual / weight;
                 for (int k = 0; k < 5; ++k)
-                    sys.curvature[j][k] += jac[j] * jac[k] * s / (weight * weight * weight);
+                    sys.curvature(j, k) += jac[j] * jac[k] * s / (weight * weight * weight);
             }
         }
         return sys;
@@ -77,7 +55,6 @@ Adr fit_pvefficiency_adr(const std::vector<double> &g, const std::vector<double>
     double damping = 1e-5;
     for (int it = 0; it < 500; ++it) {
         auto m = state.curvature;
-        Row b{};
         double optimality = 0;
         for (int j = 0; j < 5; ++j) {
             double grad = state.gradient[j];
@@ -89,12 +66,15 @@ Adr fit_pvefficiency_adr(const std::vector<double> &g, const std::vector<double>
             // Scale the curvature toward the active bound.
             double diag = finite ? (std::abs(grad) + damping / units[j]) / std::max(dist, 1e-14)
                                  : damping / (units[j] * units[j]);
-            m[j][j] += diag;
-            b[j] = -grad;
+            m(j, j) += diag;
         }
         if (optimality < 1e-12)
             return {p[0], p[1], p[2], p[3], p[4]};
-        auto dx = solve(m, b);
+        auto lu = m.fullPivLu();
+        lu.setThreshold(0); // As before, only a zero pivot makes the system singular.
+        if (!lu.isInvertible())
+            throw std::runtime_error("Singular ADR fit");
+        const Vector dx = lu.solve(-state.gradient);
         Row trial = p;
         for (int j = 0; j < 5; ++j)
             trial[j] = std::clamp(p[j] + dx[j], lower[j], upper[j]);

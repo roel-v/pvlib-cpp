@@ -9,6 +9,8 @@ bool rejects(F f) {
 
 int main() {
     using namespace pvlib::atmosphere;
+    if (get_relative_airmass(45, "KaStEnYoUnG1989") != get_relative_airmass(45, "kastenyoung1989"))
+        return 1;
 #include "data/atmosphere/cases.inc"
     if (!rejects<std::invalid_argument>([]{ get_relative_airmass(0, "invalid"); }) ||
         !rejects<std::invalid_argument>([]{ windspeed_powerlaw(10, 5, 10); }) ||

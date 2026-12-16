@@ -8,6 +8,20 @@ Trace each translated function to its original file and version. Check any addit
 The separately distributed [SPA C implementation](https://midcdmz.nlr.gov/spa/) is excluded.
 Decide the license for original contributions before public release.
 
+## JSON dependency
+
+The weather readers and provider requests use [JSON for Modern C++](https://github.com/nlohmann/json)
+under the [MIT license](https://github.com/nlohmann/json/blob/develop/LICENSE.MIT).
+Include the dependency's copyright and license notice when distributing binaries that contain it.
+
+## Numerical dependencies
+
+Lambert W and polynomial evaluation use [Boost.Math](https://www.boost.org/libs/math/)
+under the [Boost Software License 1.0](https://www.boost.org/LICENSE_1_0.txt).
+
+The linear systems in parameter fitting use [Eigen](https://libeigen.gitlab.io/).
+See Eigen's bundled notices and the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
+
 ## Translation inventory
 
 [LICENSE.pvlib](LICENSE.pvlib) is the unmodified LICENSE from the pvlib 0.16.1 wheel.

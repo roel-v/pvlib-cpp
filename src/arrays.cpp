@@ -1,4 +1,5 @@
 // pvlib 0.16.1 pvsystem.py and temperature.py (LICENSE.pvlib)
+#include "ascii.hpp"
 #include <pvlib/arrays.hpp>
 #include <pvlib/atmosphere.hpp>
 #include "parameters.hpp"
@@ -52,7 +53,7 @@ irradiance::Poa Array::get_irradiance(double z, double az, double dni, double gh
                                             ground.value_or(albedo), {}, model, perez);
 }
 double Array::get_iam(double x, std::string model) const {
-    model = lower(model);
+    ascii::to_lower(model);
     auto &m = module_parameters;
     if (model == "ashrae")
         return iam::ashrae(x, get(m, "b", .05));
@@ -71,7 +72,7 @@ double Array::get_iam(double x, std::string model) const {
     throw std::invalid_argument("IAM model");
 }
 iam::Regions Array::get_iam_diffuse(double t, std::string model, std::string marion) const {
-    model = lower(model);
+    ascii::to_lower(model);
     auto &m = module_parameters;
     if (model == "marion_diffuse") {
         if (marion.empty() || marion == "interp")

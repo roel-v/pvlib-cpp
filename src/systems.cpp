@@ -1,4 +1,5 @@
 // pvlib 0.16.1 pvsystem.PVSystem (LICENSE.pvlib)
+#include "ascii.hpp"
 #include <pvlib/systems.hpp>
 #include <pvlib/pvarray.hpp>
 #include <pvlib/spectrum.hpp>
@@ -43,7 +44,7 @@ double PVSystem::pvwatts_losses() const {
 }
 double PVSystem::get_ac(std::string model, const Values &p, const Values &v) const {
     auto &m = inverter_parameters;
-    model = lower(model);
+    ascii::to_lower(model);
     require(p.size(), arrays.size());
     if (model == "pvwatts")
         return inverter::pvwatts_multi(p, m.at("pdc0"), get(m, "eta_inv_nom", .96),

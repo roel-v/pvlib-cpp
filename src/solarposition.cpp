@@ -1,10 +1,12 @@
 // Adapted from pvlib-python 0.16.1 solarposition.py. See LICENSE.pvlib.
 #include <pvlib/solarposition.hpp>
+#include <pvlib/tools.hpp>
 #include <cmath>
+#include <chrono>
 
 namespace pvlib::solarposition {
 namespace {
-constexpr double pi = 3.14159265358979323846;
+using tools::detail::pi;
 constexpr double step = 2 * pi / 365;
 double day_angle(int day) { return step * (day - 1); }
 } // namespace
@@ -51,7 +53,6 @@ double solar_azimuth_analytical(double lat, double hour, double dec, double zeni
 }
 } // namespace pvlib::solarposition
 
-#include <pvlib/tools.hpp>
 #include <stdexcept>
 namespace pvlib::solarposition {
 namespace {
@@ -80,16 +81,13 @@ Ephemeris ephemeris(double seconds, double lat, double lon, double pressure, dou
     using namespace pvlib::tools;
     if (!(seconds >= -2208988800. && seconds < 4133980800.))
         throw std::out_of_range("Expected UTC 1900-2100");
-    int days = static_cast<int>(std::floor(seconds / 86400)) + 25567;
-    int year = 1900;
-    for (;; ++year) {
-        const int length = 365 + (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0));
-        if (days < length)
-            break;
-        days -= length;
-    }
+    namespace ch = std::chrono;
+    const ch::sys_time<ch::duration<double>> stamp{ch::duration<double>{seconds}};
+    const auto date = ch::floor<ch::days>(stamp);
+    const auto year = ch::year_month_day{date}.year();
+    const auto days = (date - ch::sys_days{year / ch::January / 1}).count();
     const double hours = (seconds - midnight(seconds)) / 3600;
-    const int yr = year - 1900;
+    const int yr = int(year) - 1900;
     const double epoch0 = 365 * yr + std::floor((yr - 1) / 4.) - .5 + days + 1;
     const double t = epoch0 / 36525;
     const double gmst = 6 / 24. + 38 / 1440. + (45.836 + 8640184.542 * t + .0929 * t * t) / 86400;

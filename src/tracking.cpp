@@ -3,6 +3,7 @@
 #include <pvlib/tools.hpp>
 #include <pvlib/irradiance.hpp>
 #include <algorithm>
+#include <cmath>
 #include <limits>
 namespace pvlib::shading {
 using namespace tools;
@@ -52,7 +53,7 @@ double calc_cross_axis_tilt(double a, double t, double axis, double b) {
     double d = axis - a, x = sind(d) * cosd(b) * cosd(t),
            y = sind(b) * sind(t) + cosd(d) * cosd(b) * cosd(t), z = -sind(d) * sind(t) * cosd(b);
     return asind(((x * cosd(d) - y * sind(d)) * sind(b) + z * cosd(b)) /
-                 std::sqrt(x * x + y * y + z * z));
+                 std::hypot(x, y, z));
 }
 Orientation calc_surface_orientation(double theta, double tilt, double axis) {
     double t = acosd(cosd(theta) * cosd(tilt));

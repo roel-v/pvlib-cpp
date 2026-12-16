@@ -1,5 +1,6 @@
 // pvlib-python 0.16.1 iotools (LICENSE.pvlib)
 #include "provider_internal.hpp"
+#include "ascii.hpp"
 #include <algorithm>
 #include <cmath>
 #include <chrono>
@@ -67,26 +68,26 @@ Weather meteorology(const Transport &send, double lat, double lon, std::string s
     Weather t;
     auto &values = doc.at("values");
     auto &meta = doc.at("meta");
-    for (auto &k : meta.keys)
+    for (const auto &[k, value] : meta.items())
         t.meta[map && k == "lat"   ? "latitude"
                : map && k == "lon" ? "longitude"
-                                   : k] = meta.at(k).value;
-    for (auto &k : values.keys)
-        if (!values.at(k).items.empty())
+                                   : k] = json_value(value);
+    for (const auto &[k, column] : values.items())
+        if (!column.empty())
             t.columns.push_back(k);
-    auto &starts = doc.at("start_times").items;
-    auto &ends = doc.at("end_times").items;
+    const auto &starts = doc.at("start_times");
+    const auto &ends = doc.at("end_times");
     for (size_t i = 0; i < starts.size(); ++i) {
-        auto a = timestamp(std::get<std::string>(starts[i].value)),
-             b = timestamp(std::get<std::string>(ends.at(i).value));
+        auto a = timestamp(starts.at(i).get<std::string>()),
+             b = timestamp(ends.at(i).get<std::string>());
         t.utc.push_back((a + b) / 2);
         auto &row = t.rows.emplace_back();
         for (auto &k : t.columns)
-            row.push_back(values.at(k).items.at(i).value);
+            row.push_back(json_value(values.at(k).at(i)));
     }
-    t.nested_meta = doc.at("meta").property();
-    t.nested_meta.children["start_times"] = doc.at("start_times").property();
-    t.nested_meta.children["end_times"] = doc.at("end_times").property();
+    t.nested_meta = json_property(meta);
+    t.nested_meta.children["start_times"] = json_property(starts);
+    t.nested_meta.children["end_times"] = json_property(ends);
     if (map)
         rename(t, meteo);
     return t;
@@ -124,12 +125,6 @@ std::string safe(std::string x) {
             throw std::invalid_argument("Unsupported field character");
     return x;
 }
-std::string upper(std::string x) {
-    for (char &c : x)
-        if (c >= 'a' && c <= 'z')
-            c -= 'a' - 'A';
-    return x;
-}
 std::string element(const std::string &xml, std::string name) {
     auto pos = xml.find(name + ">");
     if (pos == xml.npos)
@@ -148,6 +143,8 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
                                {"P1D", "DAILY"},   {"P1M", "MONTHLY"},  {"P1Y", "YEARLY"}};
     if (steps.count(resolution))
         resolution = steps.at(resolution);
+    ascii::to_upper(resolution);
+    ascii::to_upper(label);
     std::string fields;
     for (auto &x : vars) {
         if (!fields.empty())
@@ -164,8 +161,8 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
              "xmlns:ws=\"http://geomodel.eu/schema/ws/data\"><site id=\"latitude_" +
              decimal(lat) + "_longitude_" + decimal(lon) + "\" name=\"\" lat=\"" + decimal(lat) +
              "\" lng=\"" + decimal(lon) + "\"/><processing key=\"" + fields +
-             "\" summarization=\"" + safe(upper(resolution)) + "\" terrainShading=\"" +
-             (terrain ? "true" : "false") + "\"><timestampType>" + safe(upper(label)) +
+             "\" summarization=\"" + safe(resolution) + "\" terrainShading=\"" +
+             (terrain ? "true" : "false") + "\"><timestampType>" + safe(label) +
              "</timestampType><timeZone>" + safe(zone) +
              "</timeZone></processing></ws:dataDeliveryRequest>";
     auto xml = fetch(send, r);
@@ -180,9 +177,7 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
         if (pos == x.npos)
             continue;
         auto k = x.substr(0, pos);
-        for (auto &c : k)
-            if (c >= 'A' && c <= 'Z')
-                c += 'a' - 'A';
+        ascii::to_lower(k);
         auto v = x.substr(pos + 1);
         if (k == "latitude" || k == "longitude" || k == "elevation")
             t.meta[k == "elevation" ? "altitude" : k] = std::stod(v);
@@ -230,27 +225,27 @@ Weather get_solaranywhere(const Transport &send, double lat, double lon, std::st
                {"Accept", "application/json"},
                {"content-type", "application/json; charset=utf-8"}},
               "POST"};
-    r.body = "{\"Sites\":[{\"Latitude\":" + decimal(lat) + ",\"Longitude\":" + decimal(lon) +
-             "}],\"Options\":{\"OutputFields\":[";
-    for (auto &k : o.fields) {
-        if (r.body.back() != '[')
-            r.body += ',';
-        r.body += "\"" + safe(k) + "\"";
-    }
-    r.body +=
-        "],\"SummaryOutputFields\":[],\"SpatialResolution_Degrees\":" + decimal(o.resolution) +
-        ",\"TimeResolution_Minutes\":" + std::to_string(o.interval) + ",\"WeatherDataSource\":\"" +
-        safe(o.source) + "\",\"MissingDataHandling\":\"" + safe(o.missing) + "\"";
+    Json options = {{"OutputFields", Json::array()},
+                    {"SummaryOutputFields", Json::array()},
+                    {"SpatialResolution_Degrees", o.resolution},
+                    {"TimeResolution_Minutes", o.interval},
+                    {"WeatherDataSource", safe(o.source)},
+                    {"MissingDataHandling", safe(o.missing)}};
+    for (const auto &k : o.fields)
+        options["OutputFields"].push_back(safe(k));
     if (o.dynamics)
-        r.body += ",\"ApplyTrueDynamics\":true";
+        options["ApplyTrueDynamics"] = true;
     if (o.probability)
-        r.body += ",\"ProbabilityOfExceedance\":" + std::to_string(*o.probability);
+        options["ProbabilityOfExceedance"] = *o.probability;
     if (o.start.empty() != o.end.empty())
         throw std::invalid_argument("Supply both dates");
-    if (!o.start.empty())
-        r.body += ",\"StartTime\":\"" + safe(o.start) + "\",\"EndTime\":\"" + safe(o.end) + "\"";
-    r.body += "}}";
-    auto id = std::get<std::string>(parse_json(fetch(send, r)).at("WeatherRequestId").value);
+    if (!o.start.empty()) {
+        options["StartTime"] = safe(o.start);
+        options["EndTime"] = safe(o.end);
+    }
+    Json site = {{"Latitude", lat}, {"Longitude", lon}};
+    r.body = Json{{"Sites", Json::array({site})}, {"Options", options}}.dump();
+    auto id = parse_json(fetch(send, r)).at("WeatherRequestId").get<std::string>();
     r.method = "GET";
     r.body.clear();
     r.url = base + "/WeatherDataResult/" + id;
@@ -258,15 +253,15 @@ Weather get_solaranywhere(const Transport &send, double lat, double lon, std::st
     Json result;
     for (;;) {
         result = parse_json(fetch(send, r));
-        if (std::get<std::string>(result.at("Status").value) == "Done")
+        if (result.at("Status") == "Done")
             break;
         if (std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count() >=
             o.timeout)
             throw std::runtime_error("SolarAnywhere timeout");
         std::this_thread::sleep_for(std::chrono::seconds(5));
     }
-    auto &item = result.at("WeatherDataResults").items.at(0);
-    if (std::get<std::string>(item.at("Status").value) == "Failure")
+    auto &item = result.at("WeatherDataResults").at(0);
+    if (item.at("Status") == "Failure")
         throw std::runtime_error("SolarAnywhere request failed");
     auto &data = item.at("WeatherDataPeriods");
     auto t = table(data.at("WeatherDataPeriods"));
@@ -275,8 +270,8 @@ Weather get_solaranywhere(const Transport &send, double lat, double lon, std::st
     if (o.map)
         rename(t, solaranywhere_map);
     auto &meta = item.at("WeatherSourceInformation");
-    for (auto &k : meta.keys) {
-        auto v = meta.at(k).value;
+    for (const auto &[k, value] : meta.items()) {
+        auto v = json_value(value);
         if (k == "Latitude" || k == "Longitude" || k == "Elevation_Meters") {
             if (v.index() == 3)
                 v = scalar(std::get<std::string>(v));
@@ -286,7 +281,7 @@ Weather get_solaranywhere(const Transport &send, double lat, double lon, std::st
         } else
             t.meta[k] = v;
     }
-    t.meta["time_resolution"] = data.at("TimeResolution_Minutes").value;
+    t.meta["time_resolution"] = json_value(data.at("TimeResolution_Minutes"));
     t.meta["spatial_resolution"] = o.resolution;
     return t;
 }

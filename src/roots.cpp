@@ -4,17 +4,12 @@
 #include <pvlib/singlediode.hpp>
 #include "lambert.hpp"
 #include <algorithm>
-#include <cctype>
+#include "ascii.hpp"
+#include <numeric>
 #include <stdexcept>
 namespace {
 constexpr double eps = std::numeric_limits<double>::epsilon(),
                  nan_result = std::numeric_limits<double>::quiet_NaN();
-std::string lower(std::string_view method) {
-    std::string name(method);
-    for (char &c : name)
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return name;
-}
 template <class F> double bracket(F f, double hi, bool chand, int iterations) {
     double a = 0, b = hi, fa = f(a), fb = f(b);
     if (fa == 0)
@@ -55,7 +50,7 @@ template <class F> double bracket(F f, double hi, bool chand, int iterations) {
             bisected = !(next > std::min(guard, b) && next < std::max(guard, b)) ||
                        std::abs(next - b) >= prev / 2 || prev < tol;
             if (bisected)
-                next = (a + b) / 2;
+                next = std::midpoint(a, b);
         }
         double value = f(next);
         if (value == 0)
@@ -110,7 +105,7 @@ Bishop solve(Target target, double input, double il, double i0, double rs, doubl
                : target == Target::Current ? p.i - input
                                            : p.dpdv;
     };
-    auto name = lower(method);
+    auto name = ascii::lower_copy(method);
     double voc = estimate_voc(il, i0, a), hi = voc < built ? voc : .9999 * built;
     if (name == "newton") {
         double x = target == Target::Voltage ? input : hi;
@@ -163,7 +158,7 @@ namespace pvlib::pvsystem {
 constexpr double inf = std::numeric_limits<double>::infinity();
 double i_from_v(double v, double il, double i0, double rs, double sh, double a,
                 std::string_view method) {
-    if (lower(method) != "lambertw")
+    if (ascii::lower_copy(method) != "lambertw")
         return singlediode::bishop88_i_from_v(v, il, i0, rs, sh, a, 0, inf, 0, -5.5, 3.28, method);
     double g = 1 / sh;
     if (rs == 0)
@@ -176,7 +171,7 @@ double i_from_v(double v, double il, double i0, double rs, double sh, double a,
 }
 double v_from_i(double i, double il, double i0, double rs, double sh, double a,
                 std::string_view method) {
-    if (lower(method) != "lambertw")
+    if (ascii::lower_copy(method) != "lambertw")
         return singlediode::bishop88_v_from_i(i, il, i0, rs, sh, a, 0, inf, 0, -5.5, 3.28, method);
     double g = 1 / sh;
     if (g == 0)
@@ -250,7 +245,7 @@ Points singlediode(double il, double i0, double rs, double sh, double a, std::st
     auto current = [&](double v) { return i_from_v(v, il, i0, rs, sh, a, method); };
     double voc = v_from_i(0, il, i0, rs, sh, a, method);
     Mpp mp;
-    if (lower(method) == "lambertw") {
+    if (ascii::lower_copy(method) == "lambertw") {
         if (voc < 0 && voc > -1e-12)
             voc = 0;
         double v = minimize_power_loss([&](double x) { return -x * current(x); }, voc),

@@ -66,7 +66,7 @@ Variability wvm(const Series &x, const Positions &points, double speed, double d
             distances.push_back(
                 std::hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]));
     const double stations = double(points.size());
-    int levels = 13 - int(std::ceil(std::log(dt) / std::log(2.)));
+    int levels = 13 - int(std::ceil(std::log2(dt)));
     Variability out;
     out.smoothed.resize(x.size());
     Series previous = x;

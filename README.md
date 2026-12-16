@@ -3,7 +3,7 @@
 An independent C++ port of selected photovoltaic calculations from
 [pvlib-python](https://github.com/pvlib/pvlib-python). This project is unaffiliated with the upstream maintainers.
 
-The native C++17 core runs offline. The first pass across pvlib-python 0.16.1 is in verification. Python generates the reference data and supports optional external checks.
+The native C++20 core runs offline. The first pass across pvlib-python 0.16.1 is in verification. Python generates the reference data and supports optional external checks.
 
 - [Port status, tested scope and remaining work](docs/port-status.md)
 - [Python to C++ API map](docs/inventory/README.md)
@@ -14,7 +14,17 @@ The native C++17 core runs offline. The first pass across pvlib-python 0.16.1 is
 
 ## Build and run offline
 
-Use CMake 3.16 or later and a C++17 compiler. From the repository root with a fresh
+Use CMake 3.16 or later and a C++20 compiler. The private header dependencies are
+[nlohmann/json](https://json.nlohmann.me/) 3.11 or later,
+[Boost.Math](https://www.boost.org/libs/math/) with standalone header support and
+[Eigen](https://libeigen.gitlab.io/) 3.4 or later.
+With vcpkg, install `nlohmann-json`, `boost-math` and `eigen3` and configure CMake with its toolchain file.
+For a manual setup, set `nlohmann_json_DIR` and `Eigen3_DIR` to the directories containing their
+CMake package configurations and `BOOST_MATH_INCLUDE_DIR` to the directory containing `boost/math`.
+An embedding project can provide `nlohmann_json::nlohmann_json` and `Eigen3::Eigen` before `add_subdirectory`.
+CMake downloads nothing.
+
+From the repository root with a fresh
 out-of-source BUILD_DIR environment variable, run the following in a shell configured for your build disk.
 
 ```sh
@@ -35,7 +45,7 @@ built as a subdirectory. See the [example](examples/chain.cpp) and [public heade
 ## Continuing port
 
 See the [Python to C++ API map](docs/inventory/native.tsv).
-The following C++17 headers extend the original scalar API.
+The following C++20 headers extend the original scalar API.
 
 | Header under pvlib/ | Scope |
 | --- | --- |

@@ -1,18 +1,18 @@
 // Translated from pvlib-python v0.16.1. See LICENSE.pvlib and THIRD_PARTY.md.
 #include <pvlib/irradiance.hpp>
 #include <pvlib/spa.hpp>
+#include <pvlib/tools.hpp>
 #include <stdexcept>
 #include <string>
-#include <cctype>
+#include "ascii.hpp"
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 
 namespace pvlib::irradiance {
-namespace {
-constexpr double pi = 3.14159265358979323846;
-double cosd(double x) { return std::cos(x * (pi / 180)); }
-double sind(double x) { return std::sin(x * (pi / 180)); }
-}
+using tools::cosd;
+using tools::sind;
+using tools::detail::pi;
 
 double get_extra_radiation(int day, double solar_constant) {
     return get_extra_radiation(day, solar_constant, "spencer");
@@ -20,19 +20,14 @@ double get_extra_radiation(int day, double solar_constant) {
 
 double get_extra_radiation(double day, double solar_constant, std::string_view method,
                             int epoch_year, double delta_t) {
-    std::string key(method);
-    for (char& ch : key)
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    const auto key = ascii::lower_copy(method);
     if (key == "asce")
         return solar_constant * (1 + .033 * std::cos(2 * pi / 365 * day));
     if (key == "nrel") {
         if (epoch_year < 1 || epoch_year > 9999)
             throw std::invalid_argument("Invalid Gregorian year");
-        auto days_before = [](int y) {
-            --y;
-            return 365*y + y/4 - y/100 + y/400;
-        };
-        const double seconds = (days_before(epoch_year) - days_before(1970) + day - 1) * 86400;
+        const std::chrono::sys_days start = std::chrono::year{epoch_year} / 1 / 1;
+        const double seconds = (start.time_since_epoch().count() + day - 1) * 86400;
         const double r = solarposition::nrel_earthsun_distance(seconds, delta_t);
         return solar_constant / (r*r);
     }
@@ -83,7 +78,7 @@ Poa get_total_irradiance(double tilt, double facing, double z, double az,
                          double dni, double ghi, double dhi, double albedo) {
     const double sky = isotropic(tilt, dhi);
     const double ground = get_ground_diffuse(tilt, ghi, albedo);
-    const double aoi = std::acos(aoi_projection(tilt, facing, z, az)) * (180 / pi);
+    const double aoi = tools::acosd(aoi_projection(tilt, facing, z, az));
     const double direct = std::max(dni * cosd(aoi), 0.0);
     const double diffuse = sky + ground;
     return {direct + diffuse, direct, diffuse, sky, ground};

@@ -3,6 +3,7 @@
 // See LICENSE.pvlib and THIRD_PARTY.md.
 #include <pvlib/spa.hpp>
 #include <pvlib/pvlib.hpp>
+#include <pvlib/tools.hpp>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -11,9 +12,8 @@ namespace pvlib::spa {
 namespace {
 #include "spa_tables.inc"
 
-constexpr double pi = 3.14159265358979323846;
-double rad(double degrees) { return degrees * (pi / 180); }
-double deg(double radians) { return radians * (180 / pi); }
+double rad(double degrees) { return degrees * tools::detail::radians; }
+double deg(double radians) { return radians * tools::detail::degrees; }
 
 double wrap(double degrees) {
     double angle = std::fmod(degrees, 360.0);

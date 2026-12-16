@@ -2,6 +2,8 @@
 #include <pvlib/astronomy.hpp>
 #include <pvlib/tools.hpp>
 #include <pvlib/dates.hpp>
+#include "ascii.hpp"
+#include <numeric>
 #include <stdexcept>
 namespace pvlib::solarposition {
 namespace {
@@ -20,9 +22,7 @@ double pyephem_earthsun_distance(const EphemEngine &engine, double utc) {
 }
 spa::Events sun_rise_set_transit_ephem(const EphemEngine &engine, double utc, const Observer &site,
                                        std::string direction) {
-    for (char &x : direction)
-        if (x >= 'A' && x <= 'Z')
-            x += 'a' - 'A';
+    ascii::to_lower(direction);
     if (direction != "next" && direction != "previous")
         throw std::invalid_argument("Event direction");
     auto event = [&](std::string attr) {
@@ -49,7 +49,7 @@ double calc_time(const EphemEngine &engine, double lower, double upper, const Ob
     if (std::signbit(fa) == std::signbit(fb))
         throw std::domain_error("Unbracketed solar attribute");
     for (int i = 0; i < 128; ++i) {
-        double mid = (a + b) / 2;
+        double mid = std::midpoint(a, b);
         if (mid == a || mid == b || b - a <= tol)
             return seconds(mid);
         double v = f(mid);

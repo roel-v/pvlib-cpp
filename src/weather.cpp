@@ -1,5 +1,6 @@
 // pvlib 0.16.1 iotools/{epw,tmy}.py (LICENSE.pvlib)
 #include "weather_internal.hpp"
+#include "calendar.hpp"
 #include <algorithm>
 #include <sstream>
 #include <cmath>
@@ -15,24 +16,8 @@ double Weather::numeric(size_t i, const std::string &name) const {
     return std::holds_alternative<std::monostate>(v) ? NAN : number(v);
 }
 namespace records {
-namespace {
-bool leap(int y) { return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0); }
-int days(int y, int m) {
-    constexpr int lengths[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-    if (m < 1 || m > 12)
-        throw std::invalid_argument("Month");
-    return lengths[m - 1] + (m == 2 && leap(y));
-}
-} // namespace
 std::int64_t epoch(int y, int m, int d, int h, int minute, int sec) {
-    if (y < 1 || y > 9999 || d < 1 || d > days(y, m))
-        throw std::invalid_argument("Calendar date");
-    int previous = y - 1;
-    std::int64_t count =
-        365 * previous + previous / 4 - previous / 100 + previous / 400 - 719162 + d - 1;
-    for (int i = 1; i < m; ++i)
-        count += days(y, i);
-    return count * 86400 + h * 3600LL + minute * 60LL + sec;
+    return calendar::timestamp(y, m, d, h, minute, sec).time_since_epoch().count();
 }
 void rename(Weather &t, const Mapping &names) {
     for (auto &x : t.columns)
@@ -110,13 +95,11 @@ Weather read_tmy3(std::istream &input, std::optional<int> year, bool map) {
             throw std::invalid_argument("TMY date");
         if (h == 24) {
             h = 0;
-            if (++d > days(y, m)) {
-                d = 1;
-                if (++m > 12) {
-                    m = 1;
-                    ++y;
-                }
-            }
+            const std::chrono::year_month_day next{calendar::checked_date(y, m, d) +
+                                                   std::chrono::days{1}};
+            y = int(next.year());
+            m = unsigned(next.month());
+            d = unsigned(next.day());
         }
         if (m == 2 && d == 29) {
             m = 3;

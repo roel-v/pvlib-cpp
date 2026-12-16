@@ -21,7 +21,7 @@ Weather read_cams(std::istream &in, bool integrated, std::string label, bool map
     Weather t;
     std::string line;
     while (std::getline(in, line)) {
-        if (line.rfind("# Observation period", 0) == 0) {
+        if (line.starts_with("# Observation period")) {
             std::istringstream labels(line.substr(2));
             read(labels, t.columns, ';');
             break;
@@ -31,11 +31,11 @@ Weather read_cams(std::istream &in, bool integrated, std::string label, bool map
             continue;
         auto key = trim(line.substr(0, pos)), v = trim(line.substr(pos + 2));
         key.erase(0, key.find_first_not_of("# "));
-        if (key.rfind("Latitude", 0) == 0)
+        if (key.starts_with("Latitude"))
             t.meta["latitude"] = std::stod(v);
-        else if (key.rfind("Longitude", 0) == 0)
+        else if (key.starts_with("Longitude"))
             t.meta["longitude"] = std::stod(v);
-        else if (key.rfind("Altitude", 0) == 0)
+        else if (key.starts_with("Altitude"))
             t.meta["altitude"] = std::stod(v);
         else
             t.meta[key] = v;

@@ -1,10 +1,11 @@
 #pragma once
 #include <cmath>
+#include <numbers>
 
 // Scalar degree functions from pvlib-python 0.16.1 tools.py. See LICENSE.pvlib.
 namespace pvlib::tools {
 namespace detail {
-constexpr double pi = 3.14159265358979323846;
+using std::numbers::pi;
 constexpr double radians = pi / 180;
 constexpr double degrees = 180 / pi;
 }
