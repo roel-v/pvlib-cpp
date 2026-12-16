@@ -10,10 +10,14 @@ tracking::Orientation SingleAxisTrackerMount::get_orientation(double z, double a
                                   cross_axis_tilt);
     return {p.surface_tilt, p.surface_azimuth};
 }
+static const AbstractMount &checked_mount(const Array &a) {
+    if (!a.mount)
+        throw std::invalid_argument("Missing mount");
+    return *a.mount;
+}
 Array::Array(std::shared_ptr<const AbstractMount> m, std::string type, std::string surface)
     : mount(std::move(m)), module_type(std::move(type)) {
-    if (!mount)
-        throw std::invalid_argument("Missing mount");
+    const auto &support = checked_mount(*this);
     if (!surface.empty()) {
         try {
             albedo = irradiance::get_ground_diffuse(180, 1, .25, surface);
@@ -21,7 +25,7 @@ Array::Array(std::shared_ptr<const AbstractMount> m, std::string type, std::stri
             albedo = .25;
         }
     }
-    auto key = mount->racking_model + "_" + module_type;
+    auto key = support.racking_model + "_" + module_type;
     static const std::map<std::string, std::array<double, 3>> presets{
         {"open_rack_glass_glass", {-3.47, -.0594, 3}},
         {"close_mount_glass_glass", {-2.98, -.0471, 1}},
@@ -39,14 +43,14 @@ Array::Array(std::shared_ptr<const AbstractMount> m, std::string type, std::stri
             }
 }
 double Array::get_aoi(double z, double az) const {
-    auto [t, a] = mount->get_orientation(z, az);
+    auto [t, a] = checked_mount(*this).get_orientation(z, az);
     return irradiance::aoi(t, a, z, az);
 }
 irradiance::Poa Array::get_irradiance(double z, double az, double dni, double ghi, double dhi,
                                       double extra, std::optional<double> am,
                                       std::optional<double> ground, std::string_view model,
                                       std::string_view perez) const {
-    auto [t, a] = mount->get_orientation(z, az);
+    auto [t, a] = checked_mount(*this).get_orientation(z, az);
     if (!am)
         am = atmosphere::get_relative_airmass(z);
     return irradiance::get_total_irradiance(t, a, z, az, dni, ghi, dhi, extra, am,
@@ -118,7 +122,7 @@ std::vector<double> Array::get_cell_temperature(const std::vector<temperature::W
     auto &p = temperature_model_parameters;
     if (model == "fuentes")
         return temperature::fuentes(samples, p.at("noct_installed"),
-                                    mount->module_height.value_or(5), get(p, "wind_height", 9.144),
+                                    checked_mount(*this).module_height.value_or(5), get(p, "wind_height", 9.144),
                                     get(p, "emissivity", .84), get(p, "absorption", .83),
                                     get(p, "surface_tilt", 30), get(p, "module_width", .31579),
                                     get(p, "module_length", 1.2));

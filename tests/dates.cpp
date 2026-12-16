@@ -36,7 +36,20 @@ int main(int argc, char **argv) try {
     check_calendar(utc);
     std::istringstream transitions(
         "Europe/Amsterdam 1704067200 1735689600 3600\n1711846800 7200\n1729990800 3600\n");
-    auto ams = TimeZone::read(transitions);
+    auto ams = TimeZone::from_transitions(transitions);
+    if (TimeZone("Europe/Amsterdam").offset(1711846800) != 0 ||
+        TimeZone::fixed_offset("India", 19800).offset(0) != 19800 ||
+        ams.offset(1711846800) != 7200 || ams.offset(1711846799) != 3600 ||
+        ams.local(1729990800).fold != 1 || ams.local(1729987200).fold != 0 ||
+        ams.utc({2024, 3, 31, 2, 30}) != 1711848600)
+        return 2;
+    for (double t : {1704067199., 1735689600.}) {
+        try {
+            ams.offset(t);
+            return 3;
+        } catch (const std::out_of_range &) {
+        }
+    }
     Index a{1, 2}, b{4, 5};
     if (get_pandas_index({nullptr, &a, &b}) != &a || get_pandas_index({nullptr}))
         return 1;

@@ -15,6 +15,12 @@ class TimeZone {
     std::int64_t end;
 
   public:
+    // The name is a label only. A name alone keeps the default zero UTC offset.
+    // Use from_transitions for IANA rules exported by tools/export_zone.py.
+    static TimeZone fixed_offset(std::string label, int seconds_east_of_utc) {
+        return TimeZone(std::move(label), seconds_east_of_utc);
+    }
+    static TimeZone from_transitions(std::istream &input) { return read(input); }
     TimeZone(std::string name = "UTC", int fixed_seconds = 0);
     static TimeZone read(std::istream &transitions);
     const std::string &name() const { return key; }

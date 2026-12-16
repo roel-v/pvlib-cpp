@@ -26,6 +26,8 @@ struct ModelChainResult {
     std::vector<irradiance::Poa> total_irrad;
     std::vector<pvsystem::Diode> diode_params;
     std::vector<pvsystem::Points> dc;
+    // Distinguish an unavailable quantity from missing data in an IV model.
+    bool power_only = false;
 };
 class ModelChain {
     Models config;
@@ -108,7 +110,7 @@ class ModelChain {
   private:
     enum class Mode { weather, poa, effective, complete };
     ModelChain &prepare(const Input &, Mode);
-    ModelChain &finish(bool effective);
+    ModelChain &run(const Input &, Mode);
     ModelChain &optical(const std::string &);
     ModelChain &spectral(const std::string &);
     ModelChain &thermal(const std::string &);

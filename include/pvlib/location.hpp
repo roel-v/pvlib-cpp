@@ -13,6 +13,7 @@ struct Location {
     std::string name;
     Location(double lat, double lon, double altitude, tools::TimeZone zone = {},
              std::string name = {});
+    // Fixed hours east of UTC. Pass a TimeZone with transitions for daylight saving.
     Location(double lat, double lon, double altitude, double hours, std::string name = {});
     Location(double lat, double lon, std::istream &altitude_grid, tools::TimeZone zone = {},
              std::string name = {});

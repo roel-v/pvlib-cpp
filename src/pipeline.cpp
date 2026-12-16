@@ -3,6 +3,16 @@
 #include "parameters.hpp"
 namespace pvlib::modelchain {
 using namespace pvsystem::params;
+namespace {
+void require_dc(bool power_only, bool ohmic, const std::string &ac, size_t count) {
+    if (ac == "adr" && count != 1)
+        throw std::invalid_argument("ADR requires exactly one array");
+    if (power_only && ohmic)
+        throw std::invalid_argument("dc_ohms_from_percent requires i_mp unavailable from PVWatts DC");
+    if (power_only && (ac == "sandia" || ac == "adr"))
+        throw std::invalid_argument(ac + " requires v_mp unavailable from PVWatts DC");
+}
+} // namespace
 ModelChain &ModelChain::prepare(const Input &data, Mode mode) {
     results.clear();
     const auto n = system.num_arrays();
@@ -68,12 +78,12 @@ ModelChain &ModelChain::prepare(const Input &data, Mode mode) {
 ModelChain &ModelChain::complete_irradiance(const Input &x) { return prepare(x, Mode::complete); }
 ModelChain &ModelChain::prepare_inputs(const Input &x) { return prepare(x, Mode::weather); }
 ModelChain &ModelChain::prepare_inputs_from_poa(const Input &x) { return prepare(x, Mode::poa); }
-ModelChain &ModelChain::run_model(const Input &x) { return prepare_inputs(x).finish(false); }
+ModelChain &ModelChain::run_model(const Input &x) { return run(x, Mode::weather); }
 ModelChain &ModelChain::run_model_from_poa(const Input &x) {
-    return prepare_inputs_from_poa(x).finish(false);
+    return run(x, Mode::poa);
 }
 ModelChain &ModelChain::run_model_from_effective_irradiance(const Input &x) {
-    return prepare(x, Mode::effective).finish(true);
+    return run(x, Mode::effective);
 }
 ModelChain &ModelChain::optical(const std::string &model) {
     for (auto &r : results)
@@ -145,6 +155,8 @@ ModelChain &ModelChain::electrical(const std::string &model) {
     for (auto &r : results) {
         auto &e = r.effective_irradiance;
         auto &t = r.cell_temperature;
+        r.power_only = model == "pvwatts";
+        r.dc_ohmic_losses.clear();
         r.dc.clear();
         r.diode_params.clear();
         if (model == "pvwatts") {
@@ -169,6 +181,8 @@ ModelChain &ModelChain::electrical(const std::string &model) {
     return *this;
 }
 ModelChain &ModelChain::dc_ohms_from_percent() {
+    for (const auto &row : results)
+        require_dc(row.power_only, true, {}, system.num_arrays());
     auto resistance = system.dc_ohms_from_percent();
     for (auto &r : results) {
         r.dc_ohmic_losses.clear();
@@ -193,6 +207,7 @@ ModelChain &ModelChain::pvwatts_losses() {
 }
 ModelChain &ModelChain::conversion(const std::string &model) {
     for (auto &r : results) {
+        require_dc(r.power_only, false, model, system.num_arrays());
         Values p, v;
         for (auto &dc : r.dc) {
             p.push_back(dc.p_mp);
@@ -204,16 +219,24 @@ ModelChain &ModelChain::conversion(const std::string &model) {
     }
     return *this;
 }
-ModelChain &ModelChain::finish(bool effective) {
-    if (!effective)
-        optical(config.aoi).spectral(config.spectral).effective_irradiance_model();
-    thermal(config.temperature).electrical(config.dc);
-    if (config.dc_ohmic != "no_loss")
-        dc_ohms_from_percent();
-    if (config.losses == "pvwatts")
-        pvwatts_losses();
-    else
-        no_extra_losses();
-    return conversion(config.ac);
+ModelChain &ModelChain::run(const Input &input, Mode mode) {
+    require_dc(config.dc == "pvwatts", config.dc_ohmic != "no_loss", config.ac, system.num_arrays());
+    auto previous = std::move(results);
+    try {
+        prepare(input, mode);
+        if (mode != Mode::effective)
+            optical(config.aoi).spectral(config.spectral).effective_irradiance_model();
+        thermal(config.temperature).electrical(config.dc);
+        if (config.dc_ohmic != "no_loss")
+            dc_ohms_from_percent();
+        if (config.losses == "pvwatts")
+            pvwatts_losses();
+        else
+            no_extra_losses();
+        return conversion(config.ac);
+    } catch (...) {
+        results = std::move(previous);
+        throw;
+    }
 }
 } // namespace pvlib::modelchain

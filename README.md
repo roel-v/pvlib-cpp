@@ -12,6 +12,19 @@ The native C++20 core runs offline. The first pass across pvlib-python 0.16.1 is
 - [Parity datasets](tests/data/README.md)
 - [Upstream attribution and distribution](THIRD_PARTY.md)
 
+## Time zones
+
+`TimeZone("Europe/Amsterdam")` labels a fixed zero offset. For fixed zones use
+`pvlib::tools::TimeZone::fixed_offset("India", 19800)` with seconds east of UTC.
+The numeric Location overload takes hours. For regional rules, run
+`python tools/export_zone.py Europe/Amsterdam 2024 2026 amsterdam.txt`
+with the pinned reference environment and load the half-open 2024–2026 interval.
+
+```cpp
+std::ifstream input("amsterdam.txt");
+auto zone = pvlib::tools::TimeZone::from_transitions(input);
+```
+
 ## Build and run offline
 
 Use CMake 3.16 or later and a C++20 compiler. The private header dependencies are
