@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# Visual Studio and C++ build outputs
+.vs/
+build/
+bin/
+Debug/
+Release/
+x64/
+*.suo
+*.user
+*.vcxproj.user
+*.aps
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+/out/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/Testing/
+
+/.vscode/
+/.idea/
+**/.gitkeep
+*.swp
+*.bak
+*.tmp
+*.log
+
+# Local CMake configuration and compiler intermediates
+/CMakeUserPresets.json
+/compile_commands.json
+/CTestTestfile.cmake
+/DartConfiguration.tcl
+/cmake_install.cmake
+/install_manifest.txt
+/.ninja_*
+/build.ninja
+/Makefile
+/.cache/
+*.obj
+*.o
+*.pch
+*.pdb
+*.ilk
+*.tlog
+*.idb
+*.exp

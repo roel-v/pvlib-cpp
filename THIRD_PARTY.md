@@ -6,7 +6,7 @@ Include the unmodified upstream license and notices with translated source and b
 Trace each translated function to its original file and version. Check any additional file-level terms.
 
 The separately distributed [SPA C implementation](https://midcdmz.nlr.gov/spa/) is excluded.
-Decide the license for original contributions before public release.
+Original pvlib-cpp contributions are licensed under [BSD-3-Clause](LICENSE).
 
 ## JSON dependency
 
@@ -37,7 +37,7 @@ The translations in src/pvlib.cpp follow these v0.16.1 sources under pvlib/:
 - temperature.py supplies pvsyst_cell and pvsystem.py supplies basic pvwatts_dc.
 
 The synthetic vectors are outputs from the pinned Python implementation.
-Original contributions remain unlicensed pending release.
+The upstream notices in [LICENSE.pvlib](LICENSE.pvlib) and [LICENSE.scipy](LICENSE.scipy) remain applicable to the respective derived work.
 
 ## Geometric SPA
 
