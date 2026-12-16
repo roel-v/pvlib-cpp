@@ -17,9 +17,7 @@ double Weather::numeric(size_t i, const std::string &name) const {
 }
 namespace records {
 std::int64_t epoch(int y, int m, int d, int h, int minute, int sec) {
-    using namespace std::chrono;
-    const auto stamp = calendar::checked_date(y, m, d) + hours{h} + minutes{minute} + seconds{sec};
-    return stamp.time_since_epoch().count();
+    return calendar::timestamp(y, m, d, h, minute, sec).time_since_epoch().count();
 }
 void rename(Weather &t, const Mapping &names) {
     for (auto &x : t.columns)

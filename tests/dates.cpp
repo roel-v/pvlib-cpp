@@ -30,7 +30,7 @@ void check_calendar(const pvlib::tools::TimeZone &utc) {
 }
 } // namespace
 
-int main(int argc, char **argv) {
+int main(int argc, char **argv) try {
     using namespace pvlib::tools;
     TimeZone utc, west("Etc/GMT+5", -18000);
     check_calendar(utc);
@@ -55,4 +55,7 @@ int main(int argc, char **argv) {
 
 #include "data/dates/cases.inc"
     return report(10, 136);
+} catch (const std::exception &e) {
+    std::cerr << e.what() << '\n';
+    return 1;
 }

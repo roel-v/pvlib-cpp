@@ -52,8 +52,7 @@ double TimeZone::utc(const Civil &x) const {
     if (x.hour < 0 || x.hour > 23 || x.minute < 0 || x.minute > 59 || x.second < 0 ||
         x.second > 59 || x.microsecond < 0 || x.microsecond >= 1000000 || x.fold < 0 || x.fold > 1)
         throw std::invalid_argument("Local time");
-    const auto local = calendar::checked_date(x.year, x.month, x.day) + hours{x.hour} +
-                       minutes{x.minute} + seconds{x.second};
+    const auto local = calendar::timestamp(x.year, x.month, x.day, x.hour, x.minute, x.second);
     const auto wall = local.time_since_epoch().count();
     int current = changes.front().second;
     for (auto [when, next] : changes) {
