@@ -57,7 +57,7 @@ add_library(pvlib_cpp STATIC
 )
 add_library(pvlib::pvlib ALIAS pvlib_cpp)
 target_include_directories(pvlib_cpp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
-target_compile_features(pvlib_cpp PUBLIC cxx_std_17)
+target_compile_features(pvlib_cpp PUBLIC cxx_std_20)
 
 set(PVLIB_SSC_LIBRARY "" CACHE FILEPATH "Optional double precision SSC library for CEC fitting")
 if(PVLIB_SSC_LIBRARY)

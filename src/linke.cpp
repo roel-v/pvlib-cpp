@@ -2,6 +2,7 @@
 #include <pvlib/clearsky.hpp>
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <stdexcept>
 namespace pvlib::clearsky {
 GridIndex linke_index(double lat, double lon) {
@@ -25,18 +26,19 @@ Monthly read_linke(std::istream &grid, double lat, double lon) {
     return result;
 }
 double lookup_linke_turbidity(const Monthly &cell, int year, int day, bool interpolate) {
-    bool leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-    if (day < 1 || day > 365 + leap)
+    // The Gregorian calendar repeats every 400 years, even for inputs outside chrono's range.
+    const std::chrono::year y{year % 400};
+    if (day < 1 || day > 365 + y.is_leap())
         throw std::invalid_argument("Invalid day of year");
-    int lengths[] = {31, 28 + leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31};
     int end = 0;
     double prev = -15.5;
     for (int i = 0; i <= 12; ++i) {
         int month = i % 12;
-        end += lengths[month];
+        const int length = unsigned((y / (month + 1) / std::chrono::last).day());
+        end += length;
         if (!interpolate && day <= end)
             return cell[month] / 20.;
-        double mid = end - lengths[month] / 2.;
+        double mid = end - length / 2.;
         if (day <= mid) {
             double a = cell[(i + 11) % 12], b = cell[month];
             return (a + (b - a) / (mid - prev) * (day - prev)) / 20.;

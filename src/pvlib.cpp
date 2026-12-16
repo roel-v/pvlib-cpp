@@ -6,6 +6,7 @@
 #include <cctype>
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 
 namespace pvlib::irradiance {
 namespace {
@@ -28,11 +29,8 @@ double get_extra_radiation(double day, double solar_constant, std::string_view m
     if (key == "nrel") {
         if (epoch_year < 1 || epoch_year > 9999)
             throw std::invalid_argument("Invalid Gregorian year");
-        auto days_before = [](int y) {
-            --y;
-            return 365*y + y/4 - y/100 + y/400;
-        };
-        const double seconds = (days_before(epoch_year) - days_before(1970) + day - 1) * 86400;
+        const std::chrono::sys_days start = std::chrono::year{epoch_year} / 1 / 1;
+        const double seconds = (start.time_since_epoch().count() + day - 1) * 86400;
         const double r = solarposition::nrel_earthsun_distance(seconds, delta_t);
         return solar_constant / (r*r);
     }

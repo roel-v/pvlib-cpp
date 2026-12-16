@@ -3,7 +3,7 @@
 An independent C++ port of selected photovoltaic calculations from
 [pvlib-python](https://github.com/pvlib/pvlib-python). This project is unaffiliated with the upstream maintainers.
 
-The native C++17 core runs offline. The first pass across pvlib-python 0.16.1 is in verification. Python generates the reference data and supports optional external checks.
+The native C++20 core runs offline. The first pass across pvlib-python 0.16.1 is in verification. Python generates the reference data and supports optional external checks.
 
 - [Port status, tested scope and remaining work](docs/port-status.md)
 - [Python to C++ API map](docs/inventory/README.md)
@@ -14,7 +14,7 @@ The native C++17 core runs offline. The first pass across pvlib-python 0.16.1 is
 
 ## Build and run offline
 
-Use CMake 3.16 or later and a C++17 compiler. From the repository root with a fresh
+Use CMake 3.16 or later and a C++20 compiler. From the repository root with a fresh
 out-of-source BUILD_DIR environment variable, run the following in a shell configured for your build disk.
 
 ```sh
@@ -35,7 +35,7 @@ built as a subdirectory. See the [example](examples/chain.cpp) and [public heade
 ## Continuing port
 
 See the [Python to C++ API map](docs/inventory/native.tsv).
-The following C++17 headers extend the original scalar API.
+The following C++20 headers extend the original scalar API.
 
 | Header under pvlib/ | Scope |
 | --- | --- |
