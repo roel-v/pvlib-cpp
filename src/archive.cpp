@@ -126,37 +126,38 @@ Weather get_nasa_power(const Transport &send, double lat, double lon, std::strin
     auto j =
         parse_json(fetch(send, {"https://power.larc.nasa.gov/api/temporal/hourly/point", options}));
     Weather t;
-    auto &coords = j.at("geometry").at("coordinates").items;
+    const auto &coords = j.at("geometry").at("coordinates");
     auto &data = j.at("properties").at("parameter");
-    for (auto &key : j.at("header").keys)
-        t.meta[key] = j.at("header").at(key).value;
+    for (const auto &[key, value] : j.at("header").items())
+        t.meta[key] = json_value(value);
     for (auto key : {"times", "parameters"})
-        t.nested_meta.children[key] = j.at(key).property();
-    t.meta["longitude"] = coords.at(0).value;
-    t.meta["latitude"] = coords.at(1).value;
-    t.meta["altitude"] = coords.at(2).value;
+        t.nested_meta.children[key] = json_property(j.at(key));
+    t.meta["longitude"] = json_value(coords.at(0));
+    t.meta["latitude"] = json_value(coords.at(1));
+    t.meta["altitude"] = json_value(coords.at(2));
     double fill = number(t.meta.at("fill_value"));
-    t.columns = data.keys;
+    for (const auto &[key, column] : data.items())
+        t.columns.push_back(key);
     if (map)
         rename(t, names);
     std::map<std::string, size_t> indices;
-    for (size_t i = 0; i < data.items.size(); ++i) {
-        auto &col = data.items[i];
-        for (size_t k = 0; k < col.keys.size(); ++k) {
-            auto &x = col.keys[k];
+    size_t i = 0;
+    for (const auto &col : data) {
+        for (const auto &[x, item] : col.items()) {
             if (!indices.count(x)) {
                 indices[x] = t.rows.size();
                 t.rows.emplace_back(t.columns.size());
                 t.utc.push_back(epoch(std::stoi(x.substr(0, 4)), std::stoi(x.substr(4, 2)),
                                       std::stoi(x.substr(6, 2)), std::stoi(x.substr(8, 2))));
             }
-            auto &v = col.items[k].value;
+            const auto v = json_value(item);
             if (!v.index() || number(v) == fill)
                 continue;
             t.rows[indices.at(x)][i] = number(v) * (t.columns[i] == "pressure"             ? 1000
                                                     : t.columns[i] == "precipitable_water" ? .1
                                                                                            : 1);
         }
+        ++i;
     }
     return t;
 }

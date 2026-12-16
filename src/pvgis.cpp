@@ -30,23 +30,23 @@ Weather from_json(std::istream &input, bool tmy) {
     buffer << input.rdbuf();
     auto doc = parse_json(buffer.str());
     auto &output = doc.at("outputs");
-    t.nested_meta = doc.at("meta").property();
+    t.nested_meta = json_property(doc.at("meta"));
     auto &meta = t.nested_meta.children;
     auto desc = meta.at("inputs");
-    meta["inputs"] = doc.at("inputs").property();
+    meta["inputs"] = json_property(doc.at("inputs"));
     meta["inputs"].children["descriptions"] = desc;
     if (tmy)
-        meta["months_selected"] = output.at("months_selected").property();
+        meta["months_selected"] = json_property(output.at("months_selected"));
     std::string time = tmy ? "time(UTC)" : "time";
-    for (auto &x : output.at(tmy ? "tmy_hourly" : "hourly").items) {
+    for (const auto &x : output.at(tmy ? "tmy_hourly" : "hourly")) {
         if (t.columns.empty())
-            for (auto &k : x.keys)
+            for (const auto &[k, value] : x.items())
                 if (k != time)
                     t.columns.push_back(k);
-        t.utc.push_back(timestamp(std::get<std::string>(x.at(time).value)));
+        t.utc.push_back(timestamp(x.at(time).get<std::string>()));
         auto &row = t.rows.emplace_back();
         for (auto &col : t.columns)
-            row.push_back(x.at(col).value);
+            row.push_back(json_value(x.at(col)));
     }
     return t;
 }

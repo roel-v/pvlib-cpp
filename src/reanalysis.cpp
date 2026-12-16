@@ -19,8 +19,7 @@ Weather get_era5(const Transport &send, double lat, double lon, std::string star
                             {"total_sky_direct_solar_radiation_at_surface", "bhi"},
                             {"total_precipitation", "precipitation"},
                             {"surface_thermal_radiation_downwards", "longwave_down"}};
-    std::string vars;
-    for (auto name : variables) {
+    for (auto &name : variables) {
         for (auto &[a, b] : longnames)
             if (b == name) {
                 name = a;
@@ -29,9 +28,6 @@ Weather get_era5(const Transport &send, double lat, double lon, std::string star
         if (name.find_first_not_of(
                 "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789") != name.npos)
             throw std::invalid_argument("ERA variable");
-        if (!vars.empty())
-            vars += ',';
-        vars += "\"" + name + "\"";
     }
     for (auto &d : {start, end})
         if (d.size() < 10 || d.substr(0, 10).find_first_not_of("0123456789-") != d.npos)
@@ -42,17 +38,18 @@ Weather get_era5(const Transport &send, double lat, double lon, std::string star
               {{"PRIVATE-TOKEN", key}, {"Content-Type", "application/json"}},
               "POST"};
     r.timeout = timeout;
-    r.body = "{\"inputs\":{\"variable\":[" + vars +
-             "],\"location\":{\"longitude\":" + decimal(lon) + ",\"latitude\":" + decimal(lat) +
-             "},\"date\":[\"" + start.substr(0, 10) + "/" + end.substr(0, 10) +
-             "\"],\"data_format\":\"csv\"}}";
+    Json inputs = {{"variable", variables},
+                   {"location", {{"longitude", lon}, {"latitude", lat}}},
+                   {"date", Json::array({start.substr(0, 10) + "/" + end.substr(0, 10)})},
+                   {"data_format", "csv"}};
+    r.body = Json{{"inputs", inputs}}.dump();
     auto submission = parse_json(fetch(send, r));
-    auto id = std::get<std::string>(submission.at("jobID").value);
+    auto id = submission.at("jobID").get<std::string>();
     r.method = "GET";
     r.url = base + "jobs/" + id;
     r.body.clear();
     for (int i = 1;; ++i) {
-        auto state = std::get<std::string>(parse_json(fetch(send, r)).at("status").value);
+        auto state = parse_json(fetch(send, r)).at("status").get<std::string>();
         if (state == "successful")
             break;
         if (state == "failed" || i > timeout)
@@ -60,11 +57,10 @@ Weather get_era5(const Transport &send, double lat, double lon, std::string star
         std::this_thread::sleep_for(std::chrono::seconds(1));
     }
     r.url += "/results";
-    auto href =
-        std::get<std::string>(parse_json(fetch(send, r)).at("asset").at("value").at("href").value);
+    auto href = parse_json(fetch(send, r)).at("asset").at("value").at("href").get<std::string>();
     std::istringstream csv(fetch(send, {href, {}, {}, "GET", "", timeout}));
     Weather t;
-    t.nested_meta = submission.at("metadata").property();
+    t.nested_meta = json_property(submission.at("metadata"));
     t.meta["jobID"] = id;
     Strings cols, row;
     if (!read(csv, cols))

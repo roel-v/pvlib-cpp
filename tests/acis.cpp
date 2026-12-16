@@ -12,6 +12,9 @@ int main() try {
         if (!x)
             throw std::runtime_error("Provider contract");
     };
+    response = R"({"meta":{},"data":[]})";
+    get_acis_station_data(send, "a\"b\\c", "2020-01-01", "2020-01-02");
+    require(last.body.find(R"("sid":"a\"b\\c")") != std::string::npos);
 #include "data/acis/cases.inc"
 
     return report(6, 32);

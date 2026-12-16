@@ -19,24 +19,18 @@ const Mapping names{{"pcpn", "precipitation"},
                     {"lat", "latitude"},
                     {"lon", "longitude"},
                     {"elev", "altitude"}};
-std::string quote(const std::string &x) {
-    std::string s = "\"";
-    for (unsigned char c : x) {
-        if (c < 32)
-            throw std::invalid_argument("ACIS field");
-        if (c == '"' || c == '\\')
-            s += '\\';
-        s += char(c);
-    }
-    return s + '"';
+std::string field(std::string value) {
+    if (std::any_of(value.begin(), value.end(), [](unsigned char c) { return c < 32; }))
+        throw std::invalid_argument("ACIS field");
+    return value;
 }
-Json post(const Transport &send, std::string endpoint, std::string body) {
+Json post(const Transport &send, std::string endpoint, const Json &body) {
     auto j = parse_json(fetch(send, {"https://data.rcc-acis.org/" + endpoint,
                                      {},
                                      {{"Content-Type", "application/json"}},
                                      "POST",
-                                     body}));
-    if (std::find(j.keys.begin(), j.keys.end(), "error") != j.keys.end())
+                                     body.dump()}));
+    if (j.contains("error"))
         throw std::runtime_error("ACIS error response");
     return j;
 }
@@ -48,44 +42,38 @@ Weather daily(const Transport &send, std::string loc, std::string start, std::st
                                   "snow", "snwd", "cdd",  "hdd",  "gdd"}
                 : mpe   ? Strings{"pcpn"}
                         : Strings{"pcpn", "maxt", "mint", "avgt", "cdd", "hdd", "gdd"};
-    std::string body = "{\"sdate\":" + quote(start.substr(0, 10)) +
-                       ",\"edate\":" + quote(end.substr(0, 10)) + ",\"output\":\"json\",";
-    if (station)
-        body += "\"sid\":" + quote(loc) +
-                ",\"meta\":\"name,state,sids,sid_dates,ll,elev,uid,county,climdiv,valid_daterange,"
-                "tzo,network\"";
-    else
-        body += "\"loc\":" + quote(loc) + ",\"grid\":" + quote(grid) +
-                ",\"meta\":" + (mpe ? "[\"ll\"]" : "[\"ll\",\"elev\"]");
-    body += ",\"elems\":[";
-    for (auto &x : t.columns) {
-        if (body.back() != '[')
-            body += ',';
-        body += "{\"name\":" + quote(x) + ",\"interval\":\"dly\",\"units\":" +
-                quote(x == "pcpn"                  ? "mm"
-                      : x == "snow" || x == "snwd" ? "cm"
-                                                   : "degreeC") +
-                "}";
+    Json body = {{"sdate", field(start.substr(0, 10))}, {"edate", field(end.substr(0, 10))},
+                 {"output", "json"}};
+    if (station) {
+        body["sid"] = field(loc);
+        body["meta"] = "name,state,sids,sid_dates,ll,elev,uid,county,climdiv,valid_daterange,"
+                       "tzo,network";
+    } else {
+        body["loc"] = field(loc);
+        body["grid"] = field(grid);
+        body["meta"] = mpe ? Strings{"ll"} : Strings{"ll", "elev"};
     }
-    auto j = post(send, station ? "StnData" : "GridData", body + "]}");
-    auto &m = j.at("meta");
-    for (auto k : m.keys) {
-        auto &x = m.at(k);
+    for (const auto &x : t.columns) {
+        const auto units = x == "pcpn" ? "mm" : x == "snow" || x == "snwd" ? "cm" : "degreeC";
+        body["elems"].push_back({{"name", x}, {"interval", "dly"}, {"units", units}});
+    }
+    auto j = post(send, station ? "StnData" : "GridData", body);
+    for (const auto &[k, x] : j.at("meta").items()) {
         if (k == "ll") {
-            t.meta[map ? "longitude" : "lon"] = x.items.at(0).value;
-            t.meta[map ? "latitude" : "lat"] = x.items.at(1).value;
+            t.meta[map ? "longitude" : "lon"] = json_value(x.at(0));
+            t.meta[map ? "latitude" : "lat"] = json_value(x.at(1));
         } else if (k == "elev")
-            t.meta[map ? "altitude" : "elev"] = number(x.value) * .3048;
-        else if (!x.items.empty())
-            t.nested_meta.children[k] = x.property();
+            t.meta[map ? "altitude" : "elev"] = number(json_value(x)) * .3048;
+        else if (x.is_structured() && !x.empty())
+            t.nested_meta.children[k] = json_property(x);
         else
-            t.meta[k] = x.value;
+            t.meta[k] = json_value(x);
     }
-    for (auto &data : j.at("data").items) {
-        t.utc.push_back(timestamp(std::get<std::string>(data.items.at(0).value)));
+    for (const auto &data : j.at("data")) {
+        t.utc.push_back(timestamp(data.at(0).get<std::string>()));
         auto &row = t.rows.emplace_back();
         for (size_t i = 1; i <= t.columns.size(); ++i) {
-            auto v = data.items.at(i).value;
+            auto v = json_value(data.at(i));
             if (auto s = std::get_if<std::string>(&v)) {
                 if (*s == "M")
                     v = std::monostate{};
@@ -122,32 +110,28 @@ Weather get_acis_station_data(const Transport &send, std::string id, std::string
 }
 Weather get_acis_available_stations(const Transport &send, std::array<double, 2> lat,
                                     std::array<double, 2> lon, std::string a, std::string b) {
-    std::string body =
-        "{\"bbox\":" +
-        quote(decimal(lon[0]) + "," + decimal(lat[0]) + "," + decimal(lon[1]) + "," +
-              decimal(lat[1])) +
-        ",\"meta\":\"name,state,sids,sid_dates,ll,elev,uid,county,climdiv,tzo,network\"";
-    if (!a.empty() && !b.empty())
-        body += ",\"elems\":[\"maxt\",\"mint\",\"avgt\",\"obst\",\"pcpn\",\"snow\",\"snwd\"],"
-                "\"sdate\":" +
-                quote(a) + ",\"edate\":" + quote(b);
-    auto j = post(send, "StnMeta", body + "}");
-    auto list = j.at("meta");
-    for (auto &x : list.items) {
-        Json row;
-        for (auto &key : x.keys)
-            if (key != "ll" && key != "elev") {
-                row.keys.push_back(key);
-                row.items.push_back(x.at(key));
-            }
-        row.keys.insert(row.keys.end(), {"altitude", "longitude", "latitude"});
-        row.items.push_back(x.at("elev"));
-        row.items.push_back(x.at("ll").items.at(0));
-        row.items.push_back(x.at("ll").items.at(1));
+    Json body = {{"bbox", decimal(lon[0]) + "," + decimal(lat[0]) + "," + decimal(lon[1]) +
+                             "," + decimal(lat[1])},
+                 {"meta", "name,state,sids,sid_dates,ll,elev,uid,county,climdiv,tzo,network"}};
+    if (!a.empty() && !b.empty()) {
+        body["elems"] = Strings{"maxt", "mint", "avgt", "obst", "pcpn", "snow", "snwd"};
+        body["sdate"] = field(a);
+        body["edate"] = field(b);
+    }
+    auto j = post(send, "StnMeta", body);
+    auto &list = j.at("meta");
+    for (auto &x : list) {
+        Json row = Json::object();
+        for (const auto &[key, value] : x.items())
+            if (key != "ll" && key != "elev")
+                row[key] = value;
+        row["altitude"] = x.at("elev");
+        row["longitude"] = x.at("ll").at(0);
+        row["latitude"] = x.at("ll").at(1);
         x = std::move(row);
     }
     auto t = table(list);
-    t.nested_meta = list.property();
+    t.nested_meta = json_property(list);
     return t;
 }
 } // namespace pvlib::iotools

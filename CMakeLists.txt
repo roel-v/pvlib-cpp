@@ -4,6 +4,10 @@ if(MSVC)
     add_compile_options(/utf-8)
 endif()
 
+if(NOT TARGET nlohmann_json::nlohmann_json)
+    find_package(nlohmann_json 3.11 CONFIG REQUIRED)
+endif()
+
 add_library(pvlib_cpp STATIC
     src/acis.cpp
     src/adr.cpp
@@ -58,6 +62,7 @@ add_library(pvlib_cpp STATIC
 add_library(pvlib::pvlib ALIAS pvlib_cpp)
 target_include_directories(pvlib_cpp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(pvlib_cpp PUBLIC cxx_std_20)
+target_link_libraries(pvlib_cpp PRIVATE nlohmann_json::nlohmann_json)
 
 set(PVLIB_SSC_LIBRARY "" CACHE FILEPATH "Optional double precision SSC library for CEC fitting")
 if(PVLIB_SSC_LIBRARY)

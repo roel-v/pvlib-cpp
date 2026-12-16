@@ -44,15 +44,15 @@ void apply_mapping(Weather &t, const std::vector<ParameterMap> &mappings) {
 }
 Weather table(const Json &items) {
     Weather t;
-    for (auto &item : items.items) {
-        for (auto &k : item.keys)
+    for (const auto &item : items) {
+        for (const auto &[k, value] : item.items())
             if (std::find(t.columns.begin(), t.columns.end(), k) == t.columns.end())
                 t.columns.push_back(k);
     }
-    for (auto &item : items.items) {
+    for (const auto &item : items) {
         auto &row = t.rows.emplace_back(t.columns.size());
-        for (size_t i = 0; i < item.keys.size(); ++i)
-            row.at(t.index(item.keys[i])) = item.items[i].value;
+        for (const auto &[k, value] : item.items())
+            row.at(t.index(k)) = json_value(value);
     }
     return t;
 }
@@ -98,13 +98,15 @@ Weather solcast_request(const Transport &send, double lat, double lon, const std
               args,
               {{"Authorization", "Bearer " + key}}};
     auto json = parse_json(fetch(send, r));
-    auto &items = json.items.at(0);
+    if (!json.is_object() || json.empty())
+        throw std::invalid_argument("Missing Solcast data");
+    const auto &items = *json.begin();
     auto t = table(items);
     t.meta = {{"latitude", lat}, {"longitude", lon}};
     if (map) {
-        for (auto &x : items.items)
-            t.utc.push_back(timestamp(std::get<std::string>(x.at("period_end").value)) -
-                            duration(std::get<std::string>(x.at("period").value)) / 2);
+        for (const auto &x : items)
+            t.utc.push_back(timestamp(x.at("period_end").get<std::string>()) -
+                            duration(x.at("period").get<std::string>()) / 2);
         for (auto k : {"period_end", "period"}) {
             auto i = t.index(k);
             t.columns.erase(t.columns.begin() + i);

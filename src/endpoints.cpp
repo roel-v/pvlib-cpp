@@ -131,12 +131,12 @@ Weather get_pvgis_tmy(const Transport &send, double lat, double lon, Parameters 
 Weather get_pvgis_horizon(const Transport &send, double lat, double lon) {
     auto j = parse_json(fetch(send, pvgis(lat, lon, "printhorizon")));
     Weather t;
-    t.nested_meta = j.at("meta").property();
+    t.nested_meta = json_property(j.at("meta"));
     t.columns = {"horizon_azimuth", "horizon_elevation"};
-    for (auto &pair : j.at("outputs").at("horizon_profile").items) {
-        double az = number(pair.items.at(0).value) + 180;
+    for (const auto &pair : j.at("outputs").at("horizon_profile")) {
+        double az = pair.at("A").get<double>() + 180;
         if (az < 360)
-            t.rows.push_back({az, pair.items.at(1).value});
+            t.rows.push_back({az, json_value(pair.at("H_hor"))});
     }
     return t;
 }
