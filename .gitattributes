@@ -1,0 +1,11 @@
+tests/data/vectors/* text eol=lf
+LICENSE.pvlib -text
+src/spa_tables.inc text eol=lf
+tests/data/spa/* text eol=lf
+tests/data/utc_dc/* text eol=lf
+tests/data/*/*.inc text eol=lf
+tests/data/*/manifest.txt text eol=lf
+docs/inventory/*.tsv text eol=lf
+src/perez_tables.inc text eol=lf
+src/*_tables.inc text eol=lf
+src/band_table.inc text eol=lf
