@@ -36,6 +36,7 @@ add_library(pvlib_cpp STATIC
     src/inverter.cpp
     src/ivtools.cpp
     src/json.cpp
+    src/lambert.cpp
     src/linke.cpp
     src/location.cpp
     src/losses.cpp

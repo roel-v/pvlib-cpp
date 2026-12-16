@@ -136,10 +136,14 @@ pvsystem::Diode fit_sandia_simple(const Values &v, const Values &i, std::optiona
     Matrix line(v.size(), 2);
     line.col(0).setOnes();
     line.col(1) = Eigen::Map<const Eigen::VectorXd>(v.data(), v.size());
+    // Remove the current offset before fitting a nearly horizontal IV segment.
+    // The reciprocal of its slope determines the shunt resistance.
+    Values relative(i.size());
+    std::transform(i.begin(), i.end(), relative.begin(), [&](double x) { return x - i.front(); });
     for (size_t n = std::max<size_t>(start, 2); n < v.size(); ++n) {
-        auto coef = least_squares(line.topRows(n), std::span{i}.first(n));
+        auto coef = least_squares(line.topRows(n), std::span{relative}.first(n));
         if (coef[1] < 0) {
-            b0 = coef[0];
+            b0 = coef[0] + i.front();
             b1 = -coef[1];
             break;
         }
