@@ -1,0 +1,404 @@
+symbol	cpp	header	boundary
+pvlib.tools.acosd	pvlib::tools::acosd	tools.hpp	native
+pvlib.tools.asind	pvlib::tools::asind	tools.hpp	native
+pvlib.tools.atand	pvlib::tools::atand	tools.hpp	native
+pvlib.tools.cosd	pvlib::tools::cosd	tools.hpp	native
+pvlib.tools.sind	pvlib::tools::sind	tools.hpp	native
+pvlib.tools.tand	pvlib::tools::tand	tools.hpp	native
+pvlib.atmosphere.alt2pres	pvlib::atmosphere::alt2pres	atmosphere.hpp	native
+pvlib.atmosphere.angstrom_alpha	pvlib::atmosphere::angstrom_alpha	atmosphere.hpp	native
+pvlib.atmosphere.angstrom_aod_at_lambda	pvlib::atmosphere::angstrom_aod_at_lambda	atmosphere.hpp	native
+pvlib.atmosphere.bird_hulstrom80_aod_bb	pvlib::atmosphere::bird_hulstrom80_aod_bb	atmosphere.hpp	native
+pvlib.atmosphere.get_absolute_airmass	pvlib::atmosphere::get_absolute_airmass	atmosphere.hpp	native
+pvlib.atmosphere.get_relative_airmass	pvlib::atmosphere::get_relative_airmass	atmosphere.hpp	native
+pvlib.atmosphere.gueymard94_pw	pvlib::atmosphere::gueymard94_pw	atmosphere.hpp	native
+pvlib.atmosphere.kasten96_lt	pvlib::atmosphere::kasten96_lt	atmosphere.hpp	native
+pvlib.atmosphere.pres2alt	pvlib::atmosphere::pres2alt	atmosphere.hpp	native
+pvlib.atmosphere.rh_from_tdew	pvlib::atmosphere::rh_from_tdew	atmosphere.hpp	native
+pvlib.atmosphere.tdew_from_rh	pvlib::atmosphere::tdew_from_rh	atmosphere.hpp	native
+pvlib.atmosphere.windspeed_powerlaw	pvlib::atmosphere::windspeed_powerlaw	atmosphere.hpp	native
+pvlib.solarposition.declination_cooper69	pvlib::solarposition::declination_cooper69	solarposition.hpp	native
+pvlib.solarposition.declination_spencer71	pvlib::solarposition::declination_spencer71	solarposition.hpp	native
+pvlib.solarposition.ephemeris	pvlib::solarposition::ephemeris	solarposition.hpp	native
+pvlib.solarposition.equation_of_time_pvcdrom	pvlib::solarposition::equation_of_time_pvcdrom	solarposition.hpp	native
+pvlib.solarposition.equation_of_time_spencer71	pvlib::solarposition::equation_of_time_spencer71	solarposition.hpp	native
+pvlib.solarposition.get_solarposition	pvlib::solarposition::get_solarposition	pvlib.hpp	geometric, see spa_python
+pvlib.solarposition.hour_angle	pvlib::solarposition::hour_angle	solarposition.hpp	native
+pvlib.solarposition.nrel_earthsun_distance	pvlib::solarposition::nrel_earthsun_distance	spa.hpp	native
+pvlib.solarposition.solar_azimuth_analytical	pvlib::solarposition::solar_azimuth_analytical	solarposition.hpp	native
+pvlib.solarposition.solar_zenith_analytical	pvlib::solarposition::solar_zenith_analytical	solarposition.hpp	native
+pvlib.solarposition.spa_python	pvlib::solarposition::spa_python	spa.hpp	native
+pvlib.solarposition.sun_rise_set_transit_geometric	pvlib::solarposition::sun_rise_set_transit_geometric	solarposition.hpp	native
+pvlib.solarposition.sun_rise_set_transit_spa	pvlib::solarposition::sun_rise_set_transit_spa	solarposition.hpp	native
+pvlib.spa.aberration_correction	pvlib::spa::aberration_correction	spa.hpp	native
+pvlib.spa.apparent_sidereal_time	pvlib::spa::apparent_sidereal_time	spa.hpp	native
+pvlib.spa.apparent_sun_longitude	pvlib::spa::apparent_sun_longitude	spa.hpp	native
+pvlib.spa.atmospheric_refraction_correction	pvlib::spa::atmospheric_refraction_correction	spa.hpp	native
+pvlib.spa.calculate_deltat	pvlib::spa::calculate_deltat	spa.hpp	native
+pvlib.spa.earthsun_distance	pvlib::spa::earthsun_distance	spa.hpp	native
+pvlib.spa.equation_of_time	pvlib::spa::equation_of_time	spa.hpp	native
+pvlib.spa.equatorial_horizontal_parallax	pvlib::spa::equatorial_horizontal_parallax	spa.hpp	native
+pvlib.spa.geocentric_latitude	pvlib::spa::geocentric_latitude	spa.hpp	native
+pvlib.spa.geocentric_longitude	pvlib::spa::geocentric_longitude	spa.hpp	native
+pvlib.spa.geocentric_sun_declination	pvlib::spa::geocentric_sun_declination	spa.hpp	native
+pvlib.spa.geocentric_sun_right_ascension	pvlib::spa::geocentric_sun_right_ascension	spa.hpp	native
+pvlib.spa.heliocentric_latitude	pvlib::spa::heliocentric_latitude	spa.hpp	native
+pvlib.spa.heliocentric_longitude	pvlib::spa::heliocentric_longitude	spa.hpp	native
+pvlib.spa.heliocentric_radius_vector	pvlib::spa::heliocentric_radius_vector	spa.hpp	native
+pvlib.spa.julian_century	pvlib::spa::julian_century	spa.hpp	native
+pvlib.spa.julian_day	pvlib::spa::julian_day	spa.hpp	native
+pvlib.spa.julian_day_dt	pvlib::spa::julian_day_dt	spa.hpp	native
+pvlib.spa.julian_ephemeris_century	pvlib::spa::julian_ephemeris_century	spa.hpp	native
+pvlib.spa.julian_ephemeris_day	pvlib::spa::julian_ephemeris_day	spa.hpp	native
+pvlib.spa.julian_ephemeris_millennium	pvlib::spa::julian_ephemeris_millennium	spa.hpp	native
+pvlib.spa.local_hour_angle	pvlib::spa::local_hour_angle	spa.hpp	native
+pvlib.spa.longitude_obliquity_nutation	pvlib::spa::longitude_obliquity_nutation	spa.hpp	native
+pvlib.spa.mean_anomaly_moon	pvlib::spa::mean_anomaly_moon	spa.hpp	native
+pvlib.spa.mean_anomaly_sun	pvlib::spa::mean_anomaly_sun	spa.hpp	native
+pvlib.spa.mean_ecliptic_obliquity	pvlib::spa::mean_ecliptic_obliquity	spa.hpp	native
+pvlib.spa.mean_elongation	pvlib::spa::mean_elongation	spa.hpp	native
+pvlib.spa.mean_sidereal_time	pvlib::spa::mean_sidereal_time	spa.hpp	native
+pvlib.spa.moon_argument_latitude	pvlib::spa::moon_argument_latitude	spa.hpp	native
+pvlib.spa.moon_ascending_longitude	pvlib::spa::moon_ascending_longitude	spa.hpp	native
+pvlib.spa.nocompile			Python decorator
+pvlib.spa.parallax_sun_right_ascension	pvlib::spa::parallax_sun_right_ascension	spa.hpp	native
+pvlib.spa.solar_position	pvlib::spa::solar_position	spa.hpp	native
+pvlib.spa.solar_position_loop	pvlib::spa::solar_position_loop	spa.hpp	native
+pvlib.spa.solar_position_numba	pvlib::spa::solar_position_loop	spa.hpp	shared batch implementation
+pvlib.spa.solar_position_numpy	pvlib::spa::solar_position_loop	spa.hpp	shared batch implementation
+pvlib.spa.sum_mult_cos_add_mult	pvlib::spa::sum_mult_cos_add_mult	spa.hpp	native
+pvlib.spa.sun_mean_longitude	pvlib::spa::sun_mean_longitude	spa.hpp	native
+pvlib.spa.topocentric_astronomers_azimuth	pvlib::spa::topocentric_astronomers_azimuth	spa.hpp	native
+pvlib.spa.topocentric_azimuth_angle	pvlib::spa::topocentric_azimuth_angle	spa.hpp	native
+pvlib.spa.topocentric_elevation_angle	pvlib::spa::topocentric_elevation_angle	spa.hpp	native
+pvlib.spa.topocentric_elevation_angle_without_atmosphere	pvlib::spa::topocentric_elevation_angle_without_atmosphere	spa.hpp	native
+pvlib.spa.topocentric_local_hour_angle	pvlib::spa::topocentric_local_hour_angle	spa.hpp	native
+pvlib.spa.topocentric_sun_declination	pvlib::spa::topocentric_sun_declination	spa.hpp	native
+pvlib.spa.topocentric_sun_right_ascension	pvlib::spa::topocentric_sun_right_ascension	spa.hpp	native
+pvlib.spa.topocentric_zenith_angle	pvlib::spa::topocentric_zenith_angle	spa.hpp	native
+pvlib.spa.transit_sunrise_sunset	pvlib::spa::transit_sunrise_sunset	spa.hpp	native
+pvlib.spa.true_ecliptic_obliquity	pvlib::spa::true_ecliptic_obliquity	spa.hpp	native
+pvlib.spa.uterm	pvlib::spa::uterm	spa.hpp	native
+pvlib.spa.xterm	pvlib::spa::xterm	spa.hpp	native
+pvlib.spa.yterm	pvlib::spa::yterm	spa.hpp	native
+pvlib.albedo.inland_water_dvoracek	pvlib::albedo::inland_water_dvoracek	irradiance.hpp	native
+pvlib.irradiance.aoi	pvlib::irradiance::aoi	irradiance.hpp	native
+pvlib.irradiance.aoi_projection	pvlib::irradiance::aoi_projection	pvlib.hpp	native
+pvlib.irradiance.beam_component	pvlib::irradiance::beam_component	pvlib.hpp	native
+pvlib.irradiance.boland	pvlib::irradiance::boland	irradiance.hpp	native
+pvlib.irradiance.campbell_norman	pvlib::irradiance::campbell_norman	irradiance.hpp	native
+pvlib.irradiance.clearness_index	pvlib::irradiance::clearness_index	pvlib.hpp	native
+pvlib.irradiance.clearness_index_zenith_independent	pvlib::irradiance::clearness_index_zenith_independent	irradiance.hpp	native
+pvlib.irradiance.clearsky_index	pvlib::irradiance::clearsky_index	irradiance.hpp	native
+pvlib.irradiance.complete_irradiance	pvlib::irradiance::complete_irradiance	irradiance.hpp	native
+pvlib.irradiance.diffuse_par_spitters	pvlib::irradiance::diffuse_par_spitters	irradiance.hpp	native
+pvlib.irradiance.dirindex	pvlib::irradiance::dirindex	irradiance.hpp	native
+pvlib.irradiance.dirint	pvlib::irradiance::dirint	irradiance.hpp	native
+pvlib.irradiance.disc	pvlib::irradiance::disc	irradiance.hpp	native
+pvlib.irradiance.dni	pvlib::irradiance::dni	irradiance.hpp	native
+pvlib.irradiance.erbs	pvlib::irradiance::erbs	pvlib.hpp	native
+pvlib.irradiance.erbs_driesse	pvlib::irradiance::erbs_driesse	irradiance.hpp	native
+pvlib.irradiance.get_extra_radiation	pvlib::irradiance::get_extra_radiation	irradiance.hpp pvlib.hpp	native
+pvlib.irradiance.get_ground_diffuse	pvlib::irradiance::get_ground_diffuse	irradiance.hpp pvlib.hpp	native
+pvlib.irradiance.get_sky_diffuse	pvlib::irradiance::get_sky_diffuse	irradiance.hpp	native
+pvlib.irradiance.get_total_irradiance	pvlib::irradiance::get_total_irradiance	irradiance.hpp pvlib.hpp	native
+pvlib.irradiance.ghi_from_poa_driesse_2024	pvlib::irradiance::ghi_from_poa_driesse_2024	irradiance.hpp	native
+pvlib.irradiance.gti_dirint	pvlib::irradiance::gti_dirint	irradiance.hpp	native
+pvlib.irradiance.haydavies	pvlib::irradiance::haydavies	irradiance.hpp	native
+pvlib.irradiance.isotropic	pvlib::irradiance::isotropic	pvlib.hpp	native
+pvlib.irradiance.king	pvlib::irradiance::king	irradiance.hpp	native
+pvlib.irradiance.klucher	pvlib::irradiance::klucher	irradiance.hpp	native
+pvlib.irradiance.louche	pvlib::irradiance::louche	irradiance.hpp	native
+pvlib.irradiance.orgill_hollands	pvlib::irradiance::orgill_hollands	irradiance.hpp	native
+pvlib.irradiance.perez	pvlib::irradiance::perez	irradiance.hpp	native
+pvlib.irradiance.perez_driesse	pvlib::irradiance::perez_driesse	irradiance.hpp	native
+pvlib.irradiance.poa_components	pvlib::irradiance::poa_components	irradiance.hpp	native
+pvlib.irradiance.reindl	pvlib::irradiance::reindl	irradiance.hpp	native
+pvlib.iam.ashrae	pvlib::iam::ashrae	iam.hpp	native
+pvlib.iam.convert	pvlib::iam::convert	iam.hpp	native
+pvlib.iam.fit	pvlib::iam::fit	iam.hpp	native
+pvlib.iam.interp	pvlib::iam::interp	iam.hpp	native
+pvlib.iam.marion_diffuse	pvlib::iam::marion_diffuse	iam.hpp	native
+pvlib.iam.marion_integrate	pvlib::iam::marion_integrate	iam.hpp	native
+pvlib.iam.martin_ruiz	pvlib::iam::martin_ruiz	iam.hpp	native
+pvlib.iam.martin_ruiz_diffuse	pvlib::iam::martin_ruiz_diffuse	iam.hpp	native
+pvlib.iam.physical	pvlib::iam::physical	iam.hpp	native
+pvlib.iam.sapm	pvlib::iam::sapm	iam.hpp	native
+pvlib.iam.schlick	pvlib::iam::schlick	iam.hpp	native
+pvlib.iam.schlick_diffuse	pvlib::iam::schlick_diffuse	iam.hpp	native
+pvlib.pvarray.batzelis	pvlib::pvarray::batzelis	pvarray.hpp	native
+pvlib.pvarray.fit_pvefficiency_adr	pvlib::pvarray::fit_pvefficiency_adr	pvarray.hpp	native
+pvlib.pvarray.huld	pvlib::pvarray::huld	pvarray.hpp	native
+pvlib.pvarray.pvefficiency_adr	pvlib::pvarray::pvefficiency_adr	pvarray.hpp	native
+pvlib.pvsystem.combine_loss_factors	pvlib::pvsystem::combine_loss_factors	pvsystem.hpp	native
+pvlib.pvsystem.dc_ohmic_losses	pvlib::pvsystem::dc_ohmic_losses	pvsystem.hpp	native
+pvlib.pvsystem.dc_ohms_from_percent	pvlib::pvsystem::dc_ohms_from_percent	pvsystem.hpp	native
+pvlib.pvsystem.pvwatts_dc	pvlib::pvsystem::pvwatts_dc	pvsystem.hpp pvlib.hpp	native
+pvlib.pvsystem.pvwatts_losses	pvlib::pvsystem::pvwatts_losses	pvsystem.hpp	native
+pvlib.pvsystem.sapm	pvlib::pvsystem::sapm	pvsystem.hpp	native
+pvlib.pvsystem.sapm_effective_irradiance	pvlib::pvsystem::sapm_effective_irradiance	pvsystem.hpp	native
+pvlib.pvsystem.scale_voltage_current_power	pvlib::pvsystem::scale_voltage_current_power	pvsystem.hpp	native
+pvlib.temperature.GenericLinearModel	pvlib::temperature::GenericLinearModel	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.get_generic_linear	pvlib::temperature::GenericLinearModel::get_generic_linear	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.to_faiman	pvlib::temperature::GenericLinearModel::to_faiman	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.to_noct_sam	pvlib::temperature::GenericLinearModel::to_noct_sam	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.to_pvsyst	pvlib::temperature::GenericLinearModel::to_pvsyst	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.to_sapm	pvlib::temperature::GenericLinearModel::to_sapm	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.use_faiman	pvlib::temperature::GenericLinearModel::use_faiman	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.use_noct_sam	pvlib::temperature::GenericLinearModel::use_noct_sam	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.use_pvsyst	pvlib::temperature::GenericLinearModel::use_pvsyst	temperature.hpp	native
+pvlib.temperature.GenericLinearModel.use_sapm	pvlib::temperature::GenericLinearModel::use_sapm	temperature.hpp	native
+pvlib.temperature.faiman	pvlib::temperature::faiman	temperature.hpp	native
+pvlib.temperature.faiman_rad	pvlib::temperature::faiman_rad	temperature.hpp	native
+pvlib.temperature.fuentes	pvlib::temperature::fuentes	temperature.hpp	native
+pvlib.temperature.generic_linear	pvlib::temperature::generic_linear	temperature.hpp	native
+pvlib.temperature.noct_sam	pvlib::temperature::noct_sam	temperature.hpp	native
+pvlib.temperature.prilliman	pvlib::temperature::prilliman	temperature.hpp	native
+pvlib.temperature.pvsyst_cell	pvlib::temperature::pvsyst_cell	pvlib.hpp	native
+pvlib.temperature.ross	pvlib::temperature::ross	temperature.hpp	native
+pvlib.temperature.sapm_cell	pvlib::temperature::sapm_cell	temperature.hpp	native
+pvlib.temperature.sapm_cell_from_module	pvlib::temperature::sapm_cell_from_module	temperature.hpp	native
+pvlib.temperature.sapm_module	pvlib::temperature::sapm_module	temperature.hpp	native
+pvlib.inverter.adr	pvlib::inverter::adr	inverter.hpp	native
+pvlib.inverter.fit_sandia	pvlib::inverter::fit_sandia	inverter.hpp	native
+pvlib.inverter.pvwatts	pvlib::inverter::pvwatts	inverter.hpp	native
+pvlib.inverter.pvwatts_multi	pvlib::inverter::pvwatts_multi	inverter.hpp	native
+pvlib.inverter.sandia	pvlib::inverter::sandia	inverter.hpp	native
+pvlib.inverter.sandia_multi	pvlib::inverter::sandia_multi	inverter.hpp	native
+pvlib.transformer.simple_efficiency	pvlib::transformer::simple_efficiency	inverter.hpp	native
+pvlib.clearsky.bird	pvlib::clearsky::bird	clearsky.hpp	native
+pvlib.clearsky.detect_clearsky	pvlib::clearsky::detect_clearsky	clearsky.hpp	native
+pvlib.clearsky.haurwitz	pvlib::clearsky::haurwitz	clearsky.hpp	native
+pvlib.clearsky.ineichen	pvlib::clearsky::ineichen	clearsky.hpp	native
+pvlib.clearsky.lookup_linke_turbidity	pvlib::clearsky::lookup_linke_turbidity	clearsky.hpp	external grid
+pvlib.clearsky.simplified_solis	pvlib::clearsky::simplified_solis	clearsky.hpp	native
+pvlib.pvsystem.calcparams_cec	pvlib::pvsystem::calcparams_cec	pvsystem.hpp	native
+pvlib.pvsystem.calcparams_desoto	pvlib::pvsystem::calcparams_desoto	pvsystem.hpp	native
+pvlib.pvsystem.calcparams_pvsyst	pvlib::pvsystem::calcparams_pvsyst	pvsystem.hpp	native
+pvlib.pvsystem.i_from_v	pvlib::pvsystem::i_from_v	pvsystem.hpp	native
+pvlib.pvsystem.max_power_point	pvlib::pvsystem::max_power_point	pvsystem.hpp	native
+pvlib.pvsystem.singlediode	pvlib::pvsystem::singlediode	pvsystem.hpp	native
+pvlib.pvsystem.v_from_i	pvlib::pvsystem::v_from_i	pvsystem.hpp	native
+pvlib.singlediode.batzelis	pvlib::singlediode::batzelis	singlediode.hpp	native
+pvlib.singlediode.bishop88	pvlib::singlediode::bishop88	singlediode.hpp	native
+pvlib.singlediode.bishop88_i_from_v	pvlib::singlediode::bishop88_i_from_v	singlediode.hpp	native
+pvlib.singlediode.bishop88_mpp	pvlib::singlediode::bishop88_mpp	singlediode.hpp	native
+pvlib.singlediode.bishop88_v_from_i	pvlib::singlediode::bishop88_v_from_i	singlediode.hpp	native
+pvlib.singlediode.estimate_voc	pvlib::singlediode::estimate_voc	singlediode.hpp	native
+pvlib.ivtools.sde.fit_sandia_simple	pvlib::ivtools::fit_sandia_simple	ivtools.hpp	native
+pvlib.ivtools.sdm.cec.fit_cec_sam	pvlib::ivtools::fit_cec_sam	cec.hpp	optional SSC
+pvlib.ivtools.sdm.desoto.fit_desoto	pvlib::ivtools::fit_desoto	ivtools.hpp	native
+pvlib.ivtools.sdm.desoto.fit_desoto_batzelis	pvlib::ivtools::fit_desoto_batzelis	ivtools.hpp	native
+pvlib.ivtools.sdm.desoto.fit_desoto_sandia	pvlib::ivtools::fit_desoto_sandia	ivtools.hpp	native
+pvlib.ivtools.sdm.pvsyst.fit_pvsyst_iec61853_sandia_2025	pvlib::ivtools::fit_pvsyst_iec61853_sandia_2025	ivtools.hpp	native
+pvlib.ivtools.sdm.pvsyst.fit_pvsyst_sandia	pvlib::ivtools::fit_pvsyst_sandia	ivtools.hpp	native
+pvlib.ivtools.sdm.pvsyst.pvsyst_temperature_coeff	pvlib::ivtools::pvsyst_temperature_coeff	ivtools.hpp	native
+pvlib.ivtools.utils.astm_e1036	pvlib::ivtools::astm_e1036	ivtools.hpp	native
+pvlib.ivtools.utils.rectify_iv_curve	pvlib::ivtools::rectify_iv_curve	ivtools.hpp	native
+pvlib.shading.direct_martinez	pvlib::shading::direct_martinez	tracking.hpp	native
+pvlib.shading.ground_angle	pvlib::shading::ground_angle	tracking.hpp	native
+pvlib.shading.masking_angle	pvlib::shading::masking_angle	tracking.hpp	native
+pvlib.shading.masking_angle_passias	pvlib::shading::masking_angle_passias	tracking.hpp	native
+pvlib.shading.projected_solar_zenith_angle	pvlib::shading::projected_solar_zenith_angle	tracking.hpp	native
+pvlib.shading.shaded_fraction1d	pvlib::shading::shaded_fraction1d	tracking.hpp	native
+pvlib.shading.sky_diffuse_passias	pvlib::shading::sky_diffuse_passias	tracking.hpp	native
+pvlib.tracking.calc_axis_tilt	pvlib::tracking::calc_axis_tilt	tracking.hpp	native
+pvlib.tracking.calc_cross_axis_tilt	pvlib::tracking::calc_cross_axis_tilt	tracking.hpp	native
+pvlib.tracking.calc_surface_orientation	pvlib::tracking::calc_surface_orientation	tracking.hpp	native
+pvlib.tracking.singleaxis	pvlib::tracking::singleaxis	tracking.hpp	native
+pvlib.bifacial.ants2d.get_irradiance	pvlib::bifacial::ants2d::get_irradiance	bifacial.hpp	native
+pvlib.bifacial.infinite_sheds.get_irradiance	pvlib::bifacial::infinite_sheds::get_irradiance	bifacial.hpp	native
+pvlib.bifacial.infinite_sheds.get_irradiance_poa	pvlib::bifacial::infinite_sheds::get_irradiance_poa	bifacial.hpp	native
+pvlib.bifacial.loss_models.power_mismatch_deline	pvlib::bifacial::power_mismatch_deline	bifacial.hpp	native
+pvlib.bifacial.pvfactors.pvfactors_timeseries	pvlib::bifacial::pvfactors_timeseries	bifacial.hpp	optional solarfactors
+pvlib.bifacial.utils.vf_ground_sky_2d	pvlib::bifacial::vf_ground_sky_2d	bifacial.hpp	native
+pvlib.bifacial.utils.vf_ground_sky_2d_integ	pvlib::bifacial::vf_ground_sky_2d_integ	bifacial.hpp	native
+pvlib.bifacial.utils.vf_row_ground_2d	pvlib::bifacial::vf_row_ground_2d	bifacial.hpp	native
+pvlib.bifacial.utils.vf_row_ground_2d_integ	pvlib::bifacial::vf_row_ground_2d_integ	bifacial.hpp	native
+pvlib.bifacial.utils.vf_row_sky_2d	pvlib::bifacial::vf_row_sky_2d	bifacial.hpp	native
+pvlib.bifacial.utils.vf_row_sky_2d_integ	pvlib::bifacial::vf_row_sky_2d_integ	bifacial.hpp	native
+pvlib.spectrum.irradiance.average_photon_energy	pvlib::spectrum::average_photon_energy	spectrum.hpp	native
+pvlib.spectrum.irradiance.get_reference_spectra	pvlib::spectrum::get_reference_spectra	spectrum.hpp	native
+pvlib.spectrum.mismatch.calc_spectral_mismatch_field	pvlib::spectrum::calc_spectral_mismatch_field	spectrum.hpp	native
+pvlib.spectrum.mismatch.spectral_factor_caballero	pvlib::spectrum::spectral_factor_caballero	spectrum.hpp	native
+pvlib.spectrum.mismatch.spectral_factor_firstsolar	pvlib::spectrum::spectral_factor_firstsolar	spectrum.hpp	native
+pvlib.spectrum.mismatch.spectral_factor_jrc	pvlib::spectrum::spectral_factor_jrc	spectrum.hpp	native
+pvlib.spectrum.mismatch.spectral_factor_polo	pvlib::spectrum::spectral_factor_polo	spectrum.hpp	native
+pvlib.spectrum.mismatch.spectral_factor_pvspec	pvlib::spectrum::spectral_factor_pvspec	spectrum.hpp	native
+pvlib.spectrum.mismatch.spectral_factor_sapm	pvlib::spectrum::spectral_factor_sapm	pvarray.hpp	native
+pvlib.spectrum.response.get_example_spectral_response	pvlib::spectrum::get_example_spectral_response	spectrum.hpp	native
+pvlib.spectrum.response.qe_to_sr	pvlib::spectrum::qe_to_sr	spectrum.hpp	native
+pvlib.spectrum.response.sr_to_qe	pvlib::spectrum::sr_to_qe	spectrum.hpp	native
+pvlib.spectrum.spectrl2.spectrl2	pvlib::spectrum::spectrl2	spectrum.hpp	native
+pvlib.scaling.latlon_to_xy	pvlib::scaling::latlon_to_xy	scaling.hpp	native
+pvlib.scaling.wvm	pvlib::scaling::wvm	scaling.hpp	native
+pvlib.snow.coverage_nrel	pvlib::snow::coverage_nrel	losses.hpp	native
+pvlib.snow.dc_loss_nrel	pvlib::snow::dc_loss_nrel	losses.hpp	native
+pvlib.snow.fully_covered_nrel	pvlib::snow::fully_covered_nrel	losses.hpp	native
+pvlib.snow.loss_townsend	pvlib::snow::loss_townsend	losses.hpp	native
+pvlib.soiling.hsu	pvlib::soiling::hsu	losses.hpp	native
+pvlib.soiling.kimber	pvlib::soiling::kimber	losses.hpp	native
+pvlib.iotools.bsrn.read_bsrn	pvlib::iotools::read_bsrn	weather.hpp	native
+pvlib.iotools.crn.read_crn	pvlib::iotools::read_crn	weather.hpp	native
+pvlib.iotools.epw.read_epw	pvlib::iotools::read_epw	weather.hpp	native
+pvlib.iotools.midc.read_midc	pvlib::iotools::read_midc	weather.hpp	native
+pvlib.iotools.midc.read_midc_raw_data_from_nrel	pvlib::iotools::read_midc_raw_data_from_nrel	providers.hpp	injected transport
+pvlib.iotools.panond.read_panond	pvlib::iotools::read_panond	components.hpp	native
+pvlib.iotools.psm4.read_nsrdb_psm4	pvlib::iotools::read_nsrdb_psm4	weather.hpp	native
+pvlib.iotools.pvgis.read_pvgis_hourly	pvlib::iotools::read_pvgis_hourly	weather.hpp	native
+pvlib.iotools.pvgis.read_pvgis_tmy	pvlib::iotools::read_pvgis_tmy	weather.hpp	native
+pvlib.iotools.sodapro.read_cams	pvlib::iotools::read_cams	weather.hpp	native
+pvlib.iotools.solaranywhere.read_solaranywhere	pvlib::iotools::read_solaranywhere	weather.hpp	native
+pvlib.iotools.solargis.ParameterMap	pvlib::iotools::solargis::ParameterMap	mapping.hpp	native
+pvlib.iotools.solcast.ParameterMap	pvlib::iotools::solcast::ParameterMap	mapping.hpp	native
+pvlib.iotools.solrad.read_solrad	pvlib::iotools::read_solrad	weather.hpp	native
+pvlib.iotools.srml.read_srml	pvlib::iotools::read_srml	weather.hpp	native
+pvlib.iotools.surfrad.read_surfrad	pvlib::iotools::read_surfrad	weather.hpp	native
+pvlib.iotools.tmy.read_tmy2	pvlib::iotools::read_tmy2	weather.hpp	native
+pvlib.iotools.tmy.read_tmy3	pvlib::iotools::read_tmy3	weather.hpp	native
+pvlib.pvsystem.retrieve_sam	pvlib::pvsystem::retrieve_sam	components.hpp	native
+pvlib.location.Location	pvlib::location::Location	location.hpp	native
+pvlib.location.Location.from_epw	pvlib::location::Location::from_epw	location.hpp	native
+pvlib.location.Location.from_tmy	pvlib::location::Location::from_tmy	location.hpp	native
+pvlib.location.Location.get_airmass	pvlib::location::Location::get_airmass	location.hpp	native
+pvlib.location.Location.get_clearsky	pvlib::location::Location::get_clearsky	location.hpp	native
+pvlib.location.Location.get_solarposition	pvlib::location::Location::get_solarposition	location.hpp	native
+pvlib.location.Location.get_sun_rise_set_transit	pvlib::location::Location::get_sun_rise_set_transit	location.hpp	native
+pvlib.location.Location.pytz	pvlib::location::Location::pytz	location.hpp	native
+pvlib.location.Location.tz	pvlib::location::Location::tz	location.hpp	native
+pvlib.location.Location.tz.setter	pvlib::location::Location::tz	location.hpp	native
+pvlib.location.lookup_altitude	pvlib::location::lookup_altitude	location.hpp	external grid
+pvlib.modelchain.ModelChain	pvlib::modelchain::ModelChain	modelchain.hpp	native
+pvlib.modelchain.ModelChain.ac_model	pvlib::modelchain::ModelChain::ac_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.ac_model.setter	pvlib::modelchain::ModelChain::ac_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.adr_inverter	pvlib::modelchain::ModelChain::adr_inverter	modelchain.hpp	native
+pvlib.modelchain.ModelChain.aoi_model	pvlib::modelchain::ModelChain::aoi_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.aoi_model.setter	pvlib::modelchain::ModelChain::aoi_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.ashrae_aoi_loss	pvlib::modelchain::ModelChain::ashrae_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.cec	pvlib::modelchain::ModelChain::cec	modelchain.hpp	native
+pvlib.modelchain.ModelChain.complete_irradiance	pvlib::modelchain::ModelChain::complete_irradiance	modelchain.hpp	native
+pvlib.modelchain.ModelChain.dc_model	pvlib::modelchain::ModelChain::dc_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.dc_model.setter	pvlib::modelchain::ModelChain::dc_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.dc_ohmic_model	pvlib::modelchain::ModelChain::dc_ohmic_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.dc_ohmic_model.setter	pvlib::modelchain::ModelChain::dc_ohmic_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.dc_ohms_from_percent	pvlib::modelchain::ModelChain::dc_ohms_from_percent	modelchain.hpp	native
+pvlib.modelchain.ModelChain.desoto	pvlib::modelchain::ModelChain::desoto	modelchain.hpp	native
+pvlib.modelchain.ModelChain.effective_irradiance_model	pvlib::modelchain::ModelChain::effective_irradiance_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.faiman_temp	pvlib::modelchain::ModelChain::faiman_temp	modelchain.hpp	native
+pvlib.modelchain.ModelChain.first_solar_spectral_loss	pvlib::modelchain::ModelChain::first_solar_spectral_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.fuentes_temp	pvlib::modelchain::ModelChain::fuentes_temp	modelchain.hpp	native
+pvlib.modelchain.ModelChain.infer_ac_model	pvlib::modelchain::ModelChain::infer_ac_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.infer_aoi_model	pvlib::modelchain::ModelChain::infer_aoi_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.infer_dc_model	pvlib::modelchain::ModelChain::infer_dc_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.infer_losses_model	pvlib::modelchain::ModelChain::infer_losses_model	modelchain.hpp	upstream unimplemented
+pvlib.modelchain.ModelChain.infer_temperature_model	pvlib::modelchain::ModelChain::infer_temperature_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.interp_aoi_loss	pvlib::modelchain::ModelChain::interp_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.losses_model	pvlib::modelchain::ModelChain::losses_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.losses_model.setter	pvlib::modelchain::ModelChain::losses_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.martin_ruiz_aoi_loss	pvlib::modelchain::ModelChain::martin_ruiz_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.no_aoi_loss	pvlib::modelchain::ModelChain::no_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.no_dc_ohmic_loss	pvlib::modelchain::ModelChain::no_dc_ohmic_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.no_extra_losses	pvlib::modelchain::ModelChain::no_extra_losses	modelchain.hpp	native
+pvlib.modelchain.ModelChain.no_spectral_loss	pvlib::modelchain::ModelChain::no_spectral_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.noct_sam_temp	pvlib::modelchain::ModelChain::noct_sam_temp	modelchain.hpp	native
+pvlib.modelchain.ModelChain.physical_aoi_loss	pvlib::modelchain::ModelChain::physical_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.prepare_inputs	pvlib::modelchain::ModelChain::prepare_inputs	modelchain.hpp	native
+pvlib.modelchain.ModelChain.prepare_inputs_from_poa	pvlib::modelchain::ModelChain::prepare_inputs_from_poa	modelchain.hpp	native
+pvlib.modelchain.ModelChain.pvsyst	pvlib::modelchain::ModelChain::pvsyst	modelchain.hpp	native
+pvlib.modelchain.ModelChain.pvsyst_temp	pvlib::modelchain::ModelChain::pvsyst_temp	modelchain.hpp	native
+pvlib.modelchain.ModelChain.pvwatts_dc	pvlib::modelchain::ModelChain::pvwatts_dc	modelchain.hpp	native
+pvlib.modelchain.ModelChain.pvwatts_inverter	pvlib::modelchain::ModelChain::pvwatts_inverter	modelchain.hpp	native
+pvlib.modelchain.ModelChain.pvwatts_losses	pvlib::modelchain::ModelChain::pvwatts_losses	modelchain.hpp	native
+pvlib.modelchain.ModelChain.run_model	pvlib::modelchain::ModelChain::run_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.run_model_from_effective_irradiance	pvlib::modelchain::ModelChain::run_model_from_effective_irradiance	modelchain.hpp	native
+pvlib.modelchain.ModelChain.run_model_from_poa	pvlib::modelchain::ModelChain::run_model_from_poa	modelchain.hpp	native
+pvlib.modelchain.ModelChain.sandia_inverter	pvlib::modelchain::ModelChain::sandia_inverter	modelchain.hpp	native
+pvlib.modelchain.ModelChain.sapm	pvlib::modelchain::ModelChain::sapm	modelchain.hpp	native
+pvlib.modelchain.ModelChain.sapm_aoi_loss	pvlib::modelchain::ModelChain::sapm_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.sapm_spectral_loss	pvlib::modelchain::ModelChain::sapm_spectral_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.sapm_temp	pvlib::modelchain::ModelChain::sapm_temp	modelchain.hpp	native
+pvlib.modelchain.ModelChain.schlick_aoi_loss	pvlib::modelchain::ModelChain::schlick_aoi_loss	modelchain.hpp	native
+pvlib.modelchain.ModelChain.spectral_model	pvlib::modelchain::ModelChain::spectral_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.spectral_model.setter	pvlib::modelchain::ModelChain::spectral_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.temperature_model	pvlib::modelchain::ModelChain::temperature_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.temperature_model.setter	pvlib::modelchain::ModelChain::temperature_model	modelchain.hpp	native
+pvlib.modelchain.ModelChain.with_pvwatts	pvlib::modelchain::ModelChain::with_pvwatts	modelchain.hpp	native
+pvlib.modelchain.ModelChain.with_sapm	pvlib::modelchain::ModelChain::with_sapm	modelchain.hpp	native
+pvlib.modelchain.ModelChainResult	pvlib::modelchain::ModelChainResult	modelchain.hpp	native
+pvlib.pvsystem.AbstractMount	pvlib::pvsystem::AbstractMount	arrays.hpp	native
+pvlib.pvsystem.AbstractMount.get_orientation	pvlib::pvsystem::AbstractMount::get_orientation	arrays.hpp	native
+pvlib.pvsystem.Array	pvlib::pvsystem::Array	arrays.hpp	native
+pvlib.pvsystem.Array.dc_ohms_from_percent	pvlib::pvsystem::Array::dc_ohms_from_percent	arrays.hpp	native
+pvlib.pvsystem.Array.get_aoi	pvlib::pvsystem::Array::get_aoi	arrays.hpp	native
+pvlib.pvsystem.Array.get_cell_temperature	pvlib::pvsystem::Array::get_cell_temperature	arrays.hpp	native
+pvlib.pvsystem.Array.get_iam	pvlib::pvsystem::Array::get_iam	arrays.hpp	native
+pvlib.pvsystem.Array.get_iam_diffuse	pvlib::pvsystem::Array::get_iam_diffuse	arrays.hpp	native
+pvlib.pvsystem.Array.get_irradiance	pvlib::pvsystem::Array::get_irradiance	arrays.hpp	native
+pvlib.pvsystem.FixedMount	pvlib::pvsystem::FixedMount	arrays.hpp	native
+pvlib.pvsystem.FixedMount.get_orientation	pvlib::pvsystem::FixedMount::get_orientation	arrays.hpp	native
+pvlib.pvsystem.PVSystem	pvlib::pvsystem::PVSystem	systems.hpp	native
+pvlib.pvsystem.PVSystem.calcparams_cec	pvlib::pvsystem::PVSystem::calcparams_cec	systems.hpp	native
+pvlib.pvsystem.PVSystem.calcparams_desoto	pvlib::pvsystem::PVSystem::calcparams_desoto	systems.hpp	native
+pvlib.pvsystem.PVSystem.calcparams_pvsyst	pvlib::pvsystem::PVSystem::calcparams_pvsyst	systems.hpp	native
+pvlib.pvsystem.PVSystem.dc_ohms_from_percent	pvlib::pvsystem::PVSystem::dc_ohms_from_percent	systems.hpp	native
+pvlib.pvsystem.PVSystem.first_solar_spectral_loss	pvlib::pvsystem::PVSystem::first_solar_spectral_loss	systems.hpp	native
+pvlib.pvsystem.PVSystem.get_ac	pvlib::pvsystem::PVSystem::get_ac	systems.hpp	native
+pvlib.pvsystem.PVSystem.get_aoi	pvlib::pvsystem::PVSystem::get_aoi	systems.hpp	native
+pvlib.pvsystem.PVSystem.get_cell_temperature	pvlib::pvsystem::PVSystem::get_cell_temperature	systems.hpp	native
+pvlib.pvsystem.PVSystem.get_iam	pvlib::pvsystem::PVSystem::get_iam	systems.hpp	native
+pvlib.pvsystem.PVSystem.get_iam_diffuse	pvlib::pvsystem::PVSystem::get_iam_diffuse	systems.hpp	native
+pvlib.pvsystem.PVSystem.get_irradiance	pvlib::pvsystem::PVSystem::get_irradiance	systems.hpp	native
+pvlib.pvsystem.PVSystem.i_from_v	pvlib::pvsystem::PVSystem::i_from_v	systems.hpp	native
+pvlib.pvsystem.PVSystem.num_arrays	pvlib::pvsystem::PVSystem::num_arrays	systems.hpp	native
+pvlib.pvsystem.PVSystem.pvwatts_dc	pvlib::pvsystem::PVSystem::pvwatts_dc	systems.hpp	native
+pvlib.pvsystem.PVSystem.pvwatts_losses	pvlib::pvsystem::PVSystem::pvwatts_losses	systems.hpp	native
+pvlib.pvsystem.PVSystem.sapm	pvlib::pvsystem::PVSystem::sapm	systems.hpp	native
+pvlib.pvsystem.PVSystem.sapm_effective_irradiance	pvlib::pvsystem::PVSystem::sapm_effective_irradiance	systems.hpp	native
+pvlib.pvsystem.PVSystem.sapm_spectral_loss	pvlib::pvsystem::PVSystem::sapm_spectral_loss	systems.hpp	native
+pvlib.pvsystem.PVSystem.scale_voltage_current_power	pvlib::pvsystem::PVSystem::scale_voltage_current_power	systems.hpp	native
+pvlib.pvsystem.PVSystem.singlediode	pvlib::pvsystem::PVSystem::singlediode	systems.hpp	native
+pvlib.pvsystem.SingleAxisTrackerMount	pvlib::pvsystem::SingleAxisTrackerMount	arrays.hpp	native
+pvlib.pvsystem.SingleAxisTrackerMount.get_orientation	pvlib::pvsystem::SingleAxisTrackerMount::get_orientation	arrays.hpp	native
+pvlib.tools.datetime_to_djd	pvlib::tools::datetime_to_djd	dates.hpp	native
+pvlib.tools.djd_to_datetime	pvlib::tools::djd_to_datetime	dates.hpp	native
+pvlib.tools.get_pandas_index	pvlib::tools::get_pandas_index	dates.hpp	typed index pointers
+pvlib.tools.localize_to_utc	pvlib::tools::localize_to_utc	dates.hpp	native
+pvlib.tools.normalize_max2one	pvlib::tools::normalize_max2one	dates.hpp	native
+pvlib.iotools.acis.get_acis_available_stations	pvlib::iotools::get_acis_available_stations	providers.hpp	injected transport
+pvlib.iotools.acis.get_acis_mpe	pvlib::iotools::get_acis_mpe	providers.hpp	injected transport
+pvlib.iotools.acis.get_acis_nrcc	pvlib::iotools::get_acis_nrcc	providers.hpp	injected transport
+pvlib.iotools.acis.get_acis_prism	pvlib::iotools::get_acis_prism	providers.hpp	injected transport
+pvlib.iotools.acis.get_acis_station_data	pvlib::iotools::get_acis_station_data	providers.hpp	injected transport
+pvlib.iotools.bsrn.get_bsrn	pvlib::iotools::get_bsrn	providers.hpp	injected transport
+pvlib.iotools.era5.get_era5	pvlib::iotools::get_era5	providers.hpp	injected transport
+pvlib.iotools.merra2.get_merra2	pvlib::iotools::get_merra2	providers.hpp	injected transport
+pvlib.iotools.meteonorm.get_meteonorm_forecast_basic	pvlib::iotools::get_meteonorm_forecast_basic	providers.hpp	injected transport
+pvlib.iotools.meteonorm.get_meteonorm_forecast_precision	pvlib::iotools::get_meteonorm_forecast_precision	providers.hpp	injected transport
+pvlib.iotools.meteonorm.get_meteonorm_observation_realtime	pvlib::iotools::get_meteonorm_observation_realtime	providers.hpp	injected transport
+pvlib.iotools.meteonorm.get_meteonorm_observation_training	pvlib::iotools::get_meteonorm_observation_training	providers.hpp	injected transport
+pvlib.iotools.meteonorm.get_meteonorm_tmy	pvlib::iotools::get_meteonorm_tmy	providers.hpp	injected transport
+pvlib.iotools.nasa_power.get_nasa_power	pvlib::iotools::get_nasa_power	providers.hpp	injected transport
+pvlib.iotools.psm4.get_nsrdb_psm4_aggregated	pvlib::iotools::get_nsrdb_psm4_aggregated	providers.hpp	injected transport
+pvlib.iotools.psm4.get_nsrdb_psm4_conus	pvlib::iotools::get_nsrdb_psm4_conus	providers.hpp	injected transport
+pvlib.iotools.psm4.get_nsrdb_psm4_full_disc	pvlib::iotools::get_nsrdb_psm4_full_disc	providers.hpp	injected transport
+pvlib.iotools.psm4.get_nsrdb_psm4_polar	pvlib::iotools::get_nsrdb_psm4_polar	providers.hpp	injected transport
+pvlib.iotools.psm4.get_nsrdb_psm4_polar_tmy	pvlib::iotools::get_nsrdb_psm4_polar_tmy	providers.hpp	injected transport
+pvlib.iotools.psm4.get_nsrdb_psm4_tmy	pvlib::iotools::get_nsrdb_psm4_tmy	providers.hpp	injected transport
+pvlib.iotools.pvgis.get_pvgis_horizon	pvlib::iotools::get_pvgis_horizon	providers.hpp	injected transport
+pvlib.iotools.pvgis.get_pvgis_hourly	pvlib::iotools::get_pvgis_hourly	providers.hpp	injected transport
+pvlib.iotools.pvgis.get_pvgis_tmy	pvlib::iotools::get_pvgis_tmy	providers.hpp	injected transport
+pvlib.iotools.sodapro.get_cams	pvlib::iotools::get_cams	providers.hpp	injected transport
+pvlib.iotools.solaranywhere.get_solaranywhere	pvlib::iotools::get_solaranywhere	providers.hpp	injected transport
+pvlib.iotools.solargis.get_solargis	pvlib::iotools::get_solargis	providers.hpp	injected transport
+pvlib.iotools.solcast.get_solcast_forecast	pvlib::iotools::get_solcast_forecast	providers.hpp	injected transport
+pvlib.iotools.solcast.get_solcast_historic	pvlib::iotools::get_solcast_historic	providers.hpp	injected transport
+pvlib.iotools.solcast.get_solcast_live	pvlib::iotools::get_solcast_live	providers.hpp	injected transport
+pvlib.iotools.solcast.get_solcast_tmy	pvlib::iotools::get_solcast_tmy	providers.hpp	injected transport
+pvlib.iotools.solrad.get_solrad	pvlib::iotools::get_solrad	providers.hpp	injected transport
+pvlib.iotools.srml.get_srml	pvlib::iotools::get_srml	providers.hpp	injected transport
+pvlib.iotools.surfrad.get_surfrad	pvlib::iotools::get_surfrad	providers.hpp	injected transport
+pvlib.solarposition.calc_time	pvlib::solarposition::calc_time	astronomy.hpp	external ephem
+pvlib.solarposition.pyephem	pvlib::solarposition::pyephem	astronomy.hpp	external ephem
+pvlib.solarposition.pyephem_earthsun_distance	pvlib::solarposition::pyephem_earthsun_distance	astronomy.hpp	external ephem
+pvlib.solarposition.spa_c	pvlib::solarposition::spa_c	astronomy.hpp	external callback, mock only
+pvlib.solarposition.sun_rise_set_transit_ephem	pvlib::solarposition::sun_rise_set_transit_ephem	astronomy.hpp	external ephem
