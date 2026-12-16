@@ -1,6 +1,7 @@
 #include "least_squares.hpp"
 // From pvlib-python 0.16.1 ivtools/utils.py and ivtools/sde.py. See LICENSE.pvlib.
 #include <pvlib/ivtools.hpp>
+#include <boost/math/tools/rational.hpp>
 #include <algorithm>
 #include <stdexcept>
 #include <numeric>
@@ -23,10 +24,7 @@ Curve rectify_iv_curve(const Values &v, const Values &i, std::optional<int> deci
 }
 namespace {
 double poly(const Values &p, double x) {
-    double y = 0;
-    for (auto it = p.rbegin(); it != p.rend(); ++it)
-        y = y * x + *it;
-    return y;
+    return boost::math::tools::evaluate_polynomial(p.data(), x, p.size());
 }
 Values derivative(const Values &p) {
     Values q;

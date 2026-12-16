@@ -7,6 +7,10 @@ endif()
 if(NOT TARGET nlohmann_json::nlohmann_json)
     find_package(nlohmann_json 3.11 CONFIG REQUIRED)
 endif()
+find_path(BOOST_MATH_INCLUDE_DIR boost/math/special_functions/lambert_w.hpp)
+if(NOT BOOST_MATH_INCLUDE_DIR)
+    message(FATAL_ERROR "Install Boost.Math or set BOOST_MATH_INCLUDE_DIR to its include directory")
+endif()
 
 add_library(pvlib_cpp STATIC
     src/acis.cpp
@@ -62,6 +66,8 @@ add_library(pvlib_cpp STATIC
 add_library(pvlib::pvlib ALIAS pvlib_cpp)
 target_include_directories(pvlib_cpp PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(pvlib_cpp PUBLIC cxx_std_20)
+target_include_directories(pvlib_cpp SYSTEM PRIVATE "${BOOST_MATH_INCLUDE_DIR}")
+target_compile_definitions(pvlib_cpp PRIVATE BOOST_MATH_STANDALONE)
 target_link_libraries(pvlib_cpp PRIVATE nlohmann_json::nlohmann_json)
 
 set(PVLIB_SSC_LIBRARY "" CACHE FILEPATH "Optional double precision SSC library for CEC fitting")

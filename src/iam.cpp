@@ -2,6 +2,7 @@
 // Adapted from pvlib-python 0.16.1 iam.py. See LICENSE.pvlib.
 #include <pvlib/iam.hpp>
 #include <pvlib/tools.hpp>
+#include <boost/math/tools/rational.hpp>
 #include <algorithm>
 #include <numeric>
 #include <stdexcept>
@@ -51,10 +52,7 @@ double schlick(double a) { return std::abs(a) >= 90 ? 0 : 1 - std::pow(1 - cosd(
 double sapm(double a, const std::array<double, 6> &b, std::optional<double> upper) {
     if (a < 0)
         return 0;
-    double value = b[5];
-    for (int j = 4; j >= 0; --j)
-        value = value * a + b[j];
-    value = std::max(value, 0.);
+    const double value = std::max(boost::math::tools::evaluate_polynomial(b, a), 0.);
     return upper ? std::min(value, *upper) : value;
 }
 Diffuse martin_ruiz_diffuse(double tilt, double r, double c1, std::optional<double> c2) {

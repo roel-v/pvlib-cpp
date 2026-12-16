@@ -14,6 +14,11 @@ The weather readers and provider requests use [JSON for Modern C++](https://gith
 under the [MIT license](https://github.com/nlohmann/json/blob/develop/LICENSE.MIT).
 Include the dependency's copyright and license notice when distributing binaries that contain it.
 
+## Numerical dependencies
+
+Lambert W and polynomial evaluation use [Boost.Math](https://www.boost.org/libs/math/)
+under the [Boost Software License 1.0](https://www.boost.org/LICENSE_1_0.txt).
+
 ## Translation inventory
 
 [LICENSE.pvlib](LICENSE.pvlib) is the unmodified LICENSE from the pvlib 0.16.1 wheel.

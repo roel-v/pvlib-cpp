@@ -14,11 +14,14 @@ The native C++20 core runs offline. The first pass across pvlib-python 0.16.1 is
 
 ## Build and run offline
 
-Use CMake 3.16 or later, a C++20 compiler and [nlohmann/json](https://json.nlohmann.me/) 3.11 or later.
-The JSON headers are a private build dependency. Install the `nlohmann-json` port with vcpkg and
-configure CMake with its toolchain file, or set `nlohmann_json_DIR` to the directory containing
-`nlohmann_jsonConfig.cmake`. An embedding project can also provide the
-`nlohmann_json::nlohmann_json` target before `add_subdirectory`. CMake downloads nothing.
+Use CMake 3.16 or later and a C++20 compiler. The private header dependencies are
+[nlohmann/json](https://json.nlohmann.me/) 3.11 or later and
+[Boost.Math](https://www.boost.org/libs/math/) with standalone header support.
+With vcpkg, install `nlohmann-json` and `boost-math` and configure CMake with its toolchain file.
+For a manual setup, set `nlohmann_json_DIR` to the directory containing `nlohmann_jsonConfig.cmake`
+and `BOOST_MATH_INCLUDE_DIR` to the include directory containing `boost/math`.
+An embedding project can provide `nlohmann_json::nlohmann_json` before `add_subdirectory`.
+CMake downloads nothing.
 
 From the repository root with a fresh
 out-of-source BUILD_DIR environment variable, run the following in a shell configured for your build disk.

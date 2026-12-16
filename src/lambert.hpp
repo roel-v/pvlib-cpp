@@ -1,19 +1,18 @@
-// From pvlib-python 0.16.1 ivtools/utils.py. See LICENSE.pvlib.
 #pragma once
+#include <boost/math/special_functions/lambert_w.hpp>
 #include <cmath>
+#include <limits>
+
 namespace pvlib::detail {
 inline double positive_w(double x) {
-    if (x > 100) {
-        double l = std::log(x), w = l - std::log(l);
-        for (int i = 0; i < 3; ++i)
-            w = w * (1 - std::log(w) + l) / (1 + w);
-        return w;
-    }
-    double t = std::log1p(x), w = t - std::log1p(t);
-    for (int i = 0; i < 3; ++i) {
-        double e = std::exp(w), r = w * e - x;
-        w -= r * (w + 1) / (e * (w + 1) * (w + 1) - .5 * (w + 2) * r);
-    }
-    return w;
+    // Invalid model inputs propagate as missing values. Callers with a known log
+    // argument handle overflow before reaching this function.
+    if (!std::isfinite(x))
+        return std::numeric_limits<double>::quiet_NaN();
+    using namespace boost::math::policies;
+    const double w = boost::math::lambert_w0(x, policy<domain_error<ignore_error>>{});
+    // A final Newton step stabilizes the voltage chosen by the power optimizer.
+    // Scale by exp(-w) to avoid overflow for large positive arguments.
+    return w - (w - x * std::exp(-w)) / (1 + w);
 }
 } // namespace pvlib::detail
