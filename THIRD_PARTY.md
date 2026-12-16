@@ -104,3 +104,6 @@ Calendar and normalization functions and tests derive from pvlib tools.py and te
 Location, array, system and chain implementations and data adapt pvlib location.py, pvsystem.py, temperature.py and modelchain.py, tests/test_location.py, tests/test_pvsystem.py, tests/test_modelchain.py and tests/conftest.py under LICENSE.pvlib. Altitude.h5 remains external.
 
 Provider and ephemeris adapters adapt pvlib-python 0.16.1 iotools, solarposition.py and corresponding tests (LICENSE.pvlib). Optional ephem 4.2.1 is external. No separately licensed SPA C source or binaries are included.
+
+The node ledger, numerical replay and state assertions in tests/upstream, tests/upstream.cpp and tests/reference/{observe,replay,state_cases,verify_upstream}.py adapt the pvlib-python 0.16.1 pytest suite, its public fixtures and outputs under LICENSE.pvlib. The original source archive and full Python test environment remain external.
+Further adaptations of the same BSD-licensed suite appear in tests/{remaining,original_series,original_files,stages,astronomy}.cpp, tests/reference/{original_series,original_files}.py and tests/upstream/remaining.tsv. See LICENSE.pvlib. Original numerical and weather inputs for the optional comparisons remain in the separately obtained upstream distribution.

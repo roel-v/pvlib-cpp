@@ -59,6 +59,13 @@ Result get_irradiance(double rotation, double axis_azimuth, double zenith, doubl
                       std::optional<double> extra = {}, std::optional<double> airmass = {},
                       Segments rows = 1, Segments ground = 10, double axis_tilt = 0,
                       double slope = 0, std::optional<int> max_rows = {});
+// One reflectance per ground segment in segment order.
+Result get_irradiance(double rotation, double axis_azimuth, double zenith, double azimuth,
+                      double gcr, double height, double pitch, double ghi, double dhi, double dni,
+                      const std::vector<double> &albedo, std::string_view model = "perez",
+                      std::optional<double> extra = {}, std::optional<double> airmass = {},
+                      Segments rows = 1, Segments ground = 10, double axis_tilt = 0,
+                      double slope = 0, std::optional<int> max_rows = {});
 } // namespace ants2d
 
 struct Sample {

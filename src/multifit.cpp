@@ -1,20 +1,22 @@
 // From pvlib-python 0.16.1 ivtools/sdm, utils.py and sde.py. See LICENSE.pvlib.
-#include <pvlib/ivtools.hpp>
+#include "multifit.hpp"
 #include "least_squares.hpp"
 #include "lambert.hpp"
 #include <numeric>
 namespace pvlib::ivtools {
-namespace {
+namespace fit_detail {
 constexpr double kq = 1.380649e-23 / 1.602176634e-19;
 constexpr double missing = std::numeric_limits<double>::quiet_NaN();
 
-double mean(const Values &y) { return std::accumulate(y.begin(), y.end(), 0.) / y.size(); }
+static double mean(const Values &y) { return std::accumulate(y.begin(), y.end(), 0.) / y.size(); }
 
 // Integrate the Schumaker quadratic spline, including any intermediate knots.
 double shunt(const Curve &curve) {
     const auto &x = curve.voltage;
     const auto &y = curve.current;
     size_t n = x.size();
+    if (n != y.size())
+        throw std::invalid_argument("Voltage and current length");
     if (n < 6)
         throw std::invalid_argument("Need at least six distinct IV samples");
     Values slopes(n), d(n - 1);
@@ -54,7 +56,8 @@ double shunt(const Curve &curve) {
                                                        : b * h / (r - l);
             double s = 2 * d[j] - r + (r - l) * split / h;
             add(split, y[j], l, s);
-            add(h - split, y[j] + .5 * split * (l + s), s, r);
+            // pvlib 0.16.1 scales the second quadratic by the full knot interval.
+            add(h - split, y[j] + .5 * split * (l + s), s, s + (r - s) * (h - split) / h);
         }
     }
     return .5 / least_squares(matrix, cc, 6)[4];
@@ -74,7 +77,7 @@ double derivative(const Curve &c, size_t j) {
     return value;
 }
 // Huber T regression with median absolute residual scale.
-Pair robust(const Values &x, const Values &y) {
+static Pair robust(const Values &x, const Values &y) {
     Values weights(x.size(), 1);
     Pair result{};
     double prev = missing;
@@ -124,7 +127,20 @@ double phi(double im, double il, double io, double r, double a) {
     }
     return arg > 0 ? detail::positive_w(arg) : missing;
 }
-Pair fit_shunts(const Values &ee, const Values &r) {
+double update_shunt(double vm, double im, double il, double io, double r, double a) {
+    for (int step = 0; step < 500; ++step) {
+        double z = phi(im, il, io, r, a);
+        r = (1 + z) / z * ((il + io) * r / im - a * z / im - 2 * vm / im);
+    }
+    return r;
+}
+double update_current(double voc, double il, double &io, double rs, double r, double a) {
+    double dv = pvsystem::v_from_i(0, il, io, rs, r, a) - voc;
+    double diff = 2 * dv / (2 * a - dv);
+    io *= 1 + diff;
+    return diff;
+}
+static Pair fit_shunts(const Values &ee, const Values &r) {
     // Minimize the squared log residuals for the fixed 5.5 exponent.
     double ref = mean(r), zero = ref;
     constexpr double e = .004086771438464067;
@@ -145,7 +161,7 @@ Pair fit_shunts(const Values &ee, const Values &r) {
     }
     return {zero, ref};
 }
-MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double beta, int maxiter,
+static MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double beta, int maxiter,
              double eps, bool pv) {
     const size_t n = data.size();
     if (n < 5)
@@ -214,10 +230,8 @@ MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double 
             double err = 0;
             for (size_t j = 0; j < n; ++j)
                 if (ok[j]) {
-                    double dv = pvsystem::v_from_i(0, il[j], io[j], rs[j], sh[j], a[j]) -
-                                data[j].point.v_oc;
-                    double diff = 2 * dv / (2 * a[j] - dv);
-                    io[j] *= 1 + diff;
+                    double diff =
+                        update_current(data[j].point.v_oc, il[j], io[j], rs[j], sh[j], a[j]);
                     err = std::max(err, std::abs(diff));
                 }
             if (err <= 1e-8)
@@ -259,11 +273,7 @@ MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double 
             if (ok[j]) {
                 auto &d = data[j].point;
                 double &r = sh[j];
-                for (int step = 0; step < 500; ++step) {
-                    double z = phi(d.i_mp, il[j], io[j], r, a[j]);
-                    r = (1 + z) / z *
-                        ((il[j] + io[j]) * r / d.i_mp - a[j] * z / d.i_mp - 2 * d.v_mp / d.i_mp);
-                }
+                r = update_shunt(d.v_mp,d.i_mp,il[j],io[j],r,a[j]);
                 double z = phi(d.i_mp, il[j], io[j], r, a[j]);
                 rs[j] = (il[j] + io[j] - d.i_mp) * r / d.i_mp - a[j] * z / d.i_mp - d.v_mp / d.i_mp;
             }
@@ -332,10 +342,10 @@ MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double 
 } // namespace
 MultiFit fit_desoto_sandia(const std::vector<Sweep> &data, double cells, double alpha, double beta,
                            int limit, double eps) {
-    return fit(data, cells, alpha, beta, limit, eps, false);
+    return fit_detail::fit(data, cells, alpha, beta, limit, eps, false);
 }
 MultiFit fit_pvsyst_sandia(const std::vector<Sweep> &data, double cells, double alpha, double beta,
                            int limit, double eps) {
-    return fit(data, cells, alpha, beta, limit, eps, true);
+    return fit_detail::fit(data, cells, alpha, beta, limit, eps, true);
 }
 } // namespace pvlib::ivtools

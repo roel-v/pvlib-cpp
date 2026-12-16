@@ -20,6 +20,17 @@ int main(int argc, char **) {
         return x;
     };
 #include "data/astronomy/cases.inc"
+    if (live) {
+        Observer golden{39.742476, -105.1786};
+        auto center = sun_rise_set_transit_ephem(engine, 1451804400., golden);
+        golden.horizon = "-0:34";
+        auto edge = sun_rise_set_transit_ephem(engine, 1451804400., golden);
+        if (std::round((edge.sunrise - center.sunrise) / 60) != -4)
+            return 1;
+        double au = pyephem_earthsun_distance(engine, 1414368000.);
+        if (!(std::abs(1366.1 / (au * au) - 1383.636203) < 10))
+            return 1;
+    }
     auto root =
         calc_time([](auto &, double d, auto) { return d - 25567.5; }, -100, 100, site, "alt", 0);
     if (std::abs(root) > 2e-6)

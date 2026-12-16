@@ -6,11 +6,11 @@
 namespace pvlib {
 namespace {
 using snow::Series;
-void times(const Series &t, const Series &x, size_t minimum) {
+void times(const Series &t, const Series &x, size_t minimum, bool ordered = true) {
     if (x.size() != t.size() || x.size() < minimum)
         throw std::invalid_argument("Series length");
     for (size_t i = 0; i < t.size(); ++i)
-        if (!std::isfinite(t[i]) || (i && t[i] <= t[i - 1]))
+        if (!std::isfinite(t[i]) || (ordered && i && t[i] <= t[i - 1]))
             throw std::invalid_argument("Timestamp order");
 }
 double at(const Series &x, size_t i, size_t n) {
@@ -54,7 +54,8 @@ Series rolling(const Series &t, const Series &rain, double window) {
 namespace snow {
 Series fully_covered_nrel(const Series &t, const Series &fall, const Series &depth, double rate,
                           double min_depth) {
-    times(t, fall, 3);
+    // The standalone flag uses signed intervals even for irregular records.
+    times(t, fall, 3, false);
     bool regular = true;
     for (size_t i = 2; i < t.size(); ++i)
         if (t[i] - t[i - 1] != t[1] - t[0])
@@ -69,6 +70,7 @@ Series fully_covered_nrel(const Series &t, const Series &fall, const Series &dep
 Series coverage_nrel(const Series &t, const Series &fall, const Series &poa, const Series &temp,
                      const Series &tilt, const Series &depth, double initial, double rate,
                      double min_depth, double can_slide, double slide_amount) {
+    times(t, fall, 3);
     auto covered = fully_covered_nrel(t, fall, depth, rate, min_depth);
     double slid = 0;
     size_t n = t.size();

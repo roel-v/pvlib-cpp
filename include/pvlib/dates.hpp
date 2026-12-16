@@ -29,5 +29,7 @@ int day_of_year(Civil date);
 using Index = std::vector<std::int64_t>;
 const Index *get_pandas_index(std::initializer_list<const Index *> indices);
 std::vector<double> normalize_max2one(std::vector<double> data);
+// Pass true for a pandas Series or a single DataFrame column.
+std::vector<double> normalize_max2one(std::vector<double> data, bool skip_nan);
 std::vector<std::vector<double>> normalize_max2one(std::vector<std::vector<double>> data);
 } // namespace pvlib::tools

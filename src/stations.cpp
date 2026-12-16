@@ -65,6 +65,9 @@ Weather read_nsrdb_psm4(std::istream &input, bool map) {
 Weather read_midc(std::istream &input, const Mapping &map, bool raw) {
     Weather t;
     read(input, t.columns);
+    for (size_t i = 0; i < t.columns.size(); ++i)
+        if (t.columns[i].empty())
+            t.columns[i] = "Unnamed: " + std::to_string(i);
     static const std::map<std::string, int> zones{
         {"PST", -8}, {"MST", -7}, {"CST", -6}, {"EST", -5}, {"HST", -10}, {"UTC", 0}, {"GMT", 0}};
     t.offset_seconds = zones.at(t.columns.at(raw ? 3 : 1)) * 3600;

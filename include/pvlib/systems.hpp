@@ -2,8 +2,12 @@
 #include <pvlib/arrays.hpp>
 #include <pvlib/inverter.hpp>
 #include <stdexcept>
+#include <variant>
 namespace pvlib::pvsystem {
 using Values = std::vector<double>;
+using ArraySeries = std::vector<Values>;
+// A single time series is shared. An array list must match the system size.
+using WeatherSeries = std::variant<Values, ArraySeries>;
 struct PVSystem {
     std::vector<Array> arrays;
     Module inverter_parameters, losses_parameters;
@@ -28,6 +32,9 @@ struct PVSystem {
     std::vector<double> get_cell_temperature(const Values &poa, const Values &air,
                                              const Values &wind, std::string_view model,
                                              const Values &eff = {}, const Values &ir = {}) const;
+    ArraySeries get_cell_temperature_series(const Values &seconds, const ArraySeries &poa,
+                                             const WeatherSeries &air, const WeatherSeries &wind,
+                                             std::string_view model) const;
     std::vector<double> sapm_spectral_loss(double am) const;
     std::vector<double> first_solar_spectral_loss(const Values &pw, double am) const;
     std::vector<double> sapm_effective_irradiance(const Values &direct, const Values &diffuse,

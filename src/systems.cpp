@@ -131,6 +131,36 @@ std::vector<double> PVSystem::get_cell_temperature(const Values &poa, const Valu
     }
     return out;
 }
+ArraySeries PVSystem::get_cell_temperature_series(const Values &seconds, const ArraySeries &poa,
+                                                   const WeatherSeries &air, const WeatherSeries &wind,
+                                                   std::string_view model) const {
+    const auto n = arrays.size();
+    require(poa.size(), n);
+    if (seconds.empty()) throw std::invalid_argument("Empty temperature series");
+    auto aligned = [&](const Values &v) -> const Values & {
+        if (v.size() != seconds.size()) throw std::invalid_argument("Weather time length");
+        return v;
+    };
+    auto select = [&](const WeatherSeries &input, size_t i) -> const Values & {
+        if (const auto *shared = std::get_if<Values>(&input)) return aligned(*shared);
+        const auto &per_array = std::get<ArraySeries>(input);
+        require(per_array.size(), n);
+        return aligned(per_array.at(i));
+    };
+    ArraySeries result;
+    result.reserve(n);
+    for (size_t i = 0; i < n; ++i) {
+        const auto &irradiance = aligned(poa[i]);
+        const auto &temp = select(air, i);
+        const auto &speed = select(wind, i);
+        std::vector<temperature::Weather> samples;
+        samples.reserve(seconds.size());
+        for (size_t j = 0; j < seconds.size(); ++j)
+            samples.push_back({seconds[j], irradiance[j], temp[j], speed[j]});
+        result.push_back(arrays[i].get_cell_temperature(samples, model));
+    }
+    return result;
+}
 std::vector<double> PVSystem::sapm_spectral_loss(double am) const {
 
     std::vector<double> out;

@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-// Times and wash dates in seconds on the same axis. Strictly increasing samples.
+// Times and wash dates in seconds on the same axis. Strictly increasing except fully_covered_nrel.
 // Weather and geometry inputs may have length one. Snow in cm, rain in mm.
 // Townsend takes monthly POA in Wh/m², heights in metres and humidity in percent.
 namespace pvlib::snow {

@@ -9,3 +9,5 @@ docs/inventory/*.tsv text eol=lf
 src/perez_tables.inc text eol=lf
 src/*_tables.inc text eol=lf
 src/band_table.inc text eol=lf
+tests/upstream/*.inc text eol=lf
+tests/upstream/*.tsv text eol=lf

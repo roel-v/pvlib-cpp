@@ -39,5 +39,16 @@ int main() {
     pvlib::iotools::solcast::ParameterMap q{"x", "y"};
     if (p.conversion(1) != 1 || q.conversion(1) != 1)
         return 1;
+    if (!(std::abs(s.get_ac("adr", {1170}, {390}) - 1116.4459629407713) < 1e-9))
+        return 2;
+    if (s.get_iam({0}, "sapm").at(0) != 1)
+        return 2;
+    if (!(std::abs(s.sapm({500}, {25}).at(0).p_mp - 108.0069523305798) < 1e-9))
+        return 2;
+    for (auto key : {"IXO", "IXXO", "C4", "C5", "C6", "C7"})
+        s.arrays.at(0).module_parameters.erase(key);
+    ModelChain minimal(s, site);
+    if (minimal.infer_dc_model() != "sapm")
+        return 2;
     return report(9, 13);
 }

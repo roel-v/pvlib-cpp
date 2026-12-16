@@ -201,10 +201,11 @@ static double wrap(double x) {
     x = std::fmod(x + 180, 360.);
     return (x < 0 ? x + 360 : x) - 180;
 }
-Result get_irradiance(double t, double axis, double z, double az, double g, double h, double p,
-                      double ghi, double dhi, double dni, double albedo, std::string_view model,
-                      std::optional<double> extra, std::optional<double> am, Segments rows,
-                      Segments ground, double tilt, double slope, std::optional<int> max_rows) {
+static Result calculate(double t, double axis, double z, double az, double g, double h, double p,
+                        double ghi, double dhi, double dni, double uniform,
+                        const std::vector<double> *albedo, std::string_view model,
+                        std::optional<double> extra, std::optional<double> am, Segments rows,
+                        Segments ground, double tilt, double slope, std::optional<int> max_rows) {
     circumsolar(dni, dhi, z, az, model, extra, am);
     double true_t = t;
     if (tilt != 0 || slope != 0) {
@@ -219,6 +220,8 @@ Result get_irradiance(double t, double axis, double z, double az, double g, doub
     }
     int n = max_rows ? *max_rows : horizon(h, p, 4);
     auto patches = intervals(ground);
+    if (albedo && albedo->size() != patches.size())
+        throw std::invalid_argument("Expected one albedo per ground segment");
     double phi = shading::projected_solar_zenith_angle(z, az, tilt, axis) - slope;
     Result result;
     for (auto [lo, hi] : patches) {
@@ -235,8 +238,8 @@ Result get_irradiance(double t, double axis, double z, double az, double g, doub
         for (size_t j = 0; j < patches.size(); ++j) {
             auto [a, b] = patches[j];
             auto [direct, diffuse] = result.ground[j];
-            reflected +=
-                row_ground(rotation, g, h, p, lo, hi, n, a, b, false) * albedo * (direct + diffuse);
+            reflected += row_ground(rotation, g, h, p, lo, hi, n, a, b, false) *
+                         (albedo ? (*albedo)[j] : uniform) * (direct + diffuse);
         }
         return Side{beam + (sky + reflected), beam, sky + reflected, sky, reflected, f};
     };
@@ -244,6 +247,21 @@ Result get_irradiance(double t, double axis, double z, double az, double g, doub
         result.rows.push_back(pair_sides(side(t, true_t, lo, hi),
                                          side(wrap(t + 180), wrap(true_t + 180), 1 - hi, 1 - lo)));
     return result;
+}
+Result get_irradiance(double t, double axis, double z, double az, double g, double h, double p,
+                      double ghi, double dhi, double dni, const std::vector<double> &albedo,
+                      std::string_view model, std::optional<double> extra, std::optional<double> am,
+                      Segments rows, Segments ground, double tilt, double slope,
+                      std::optional<int> max_rows) {
+    return calculate(t, axis, z, az, g, h, p, ghi, dhi, dni, 0, &albedo, model, extra, am, rows,
+                     ground, tilt, slope, max_rows);
+}
+Result get_irradiance(double t, double axis, double z, double az, double g, double h, double p,
+                      double ghi, double dhi, double dni, double albedo, std::string_view model,
+                      std::optional<double> extra, std::optional<double> am, Segments rows,
+                      Segments ground, double tilt, double slope, std::optional<int> max_rows) {
+    return calculate(t, axis, z, az, g, h, p, ghi, dhi, dni, albedo, nullptr, model, extra, am,
+                     rows, ground, tilt, slope, max_rows);
 }
 } // namespace ants2d
 } // namespace pvlib::bifacial

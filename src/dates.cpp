@@ -103,11 +103,16 @@ const Index *get_pandas_index(std::initializer_list<const Index *> indices) {
     return nullptr;
 }
 std::vector<double> normalize_max2one(std::vector<double> x) {
+    return normalize_max2one(std::move(x), false);
+}
+std::vector<double> normalize_max2one(std::vector<double> x, bool skip_nan) {
     if (x.empty())
         throw std::invalid_argument("Empty array");
     double peak = 0;
     for (double v : x) {
         if (std::isnan(v)) {
+            if (skip_nan)
+                continue;
             peak = v;
             break;
         }
