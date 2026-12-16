@@ -38,6 +38,43 @@ Run `pvlib_example`, `spa_example`, `parity` and `spa_parity` from that director
 Use `ctest -C Release -V` for worst absolute errors and the expected negative control failure.
 In PowerShell use "$env:BUILD_DIR" in place of "$BUILD_DIR".
 
+### Linux with GCC or Clang
+
+On Ubuntu 24.04 the build packages are `g++`, `clang`, `cmake`, `ninja-build`,
+`libboost-dev`, `libeigen3-dev` and `nlohmann-json3-dev`. With these installed
+and `BUILD_DIR` set to an absolute scratch directory, run the following from the
+source root. Each compiler needs its own CMake cache.
+
+```sh
+set -e
+for compiler in g++ clang++; do
+    out="${BUILD_DIR:?Set BUILD_DIR}/$compiler"
+    cmake -S . -B "$out" -G Ninja -DCMAKE_CXX_COMPILER="$compiler" \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_EXTENSIONS=OFF
+    cmake --build "$out" --parallel 4
+    (cd "$out" && ctest --output-on-failure)
+done
+```
+
+### Windows with MSVC
+
+In PowerShell with Visual Studio C++ tools and the three x64 vcpkg packages
+installed, set `BUILD_DIR` and `VCPKG_ROOT` to absolute paths. For Visual Studio
+multi-configuration builds, select the same configuration for build and test.
+
+```powershell
+$out = Join-Path $env:BUILD_DIR 'msvc'
+cmake -S . -B $out -A x64 -DCMAKE_CXX_EXTENSIONS=OFF `
+    "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build $out --config Release --parallel 4
+Push-Location $out
+try { ctest -C Release --output-on-failure } finally { Pop-Location }
+```
+
+See the [verified compiler matrix](docs/port-status.md#compiler-portability) for versions and scope.
+
+### Embedding
+
 For embedding, use `add_subdirectory(path/to/pvlib-cpp)` and
 `target_link_libraries(your_target PRIVATE pvlib::pvlib)`. Only the static library is
 built as a subdirectory. See the [example](examples/chain.cpp) and [public header](include/pvlib/pvlib.hpp).
