@@ -1,37 +1,24 @@
 #pragma once
 #include <pvlib/ivtools.hpp>
-#include <algorithm>
+#include <Eigen/QR>
+#include <span>
 #include <stdexcept>
+
 namespace pvlib::ivtools {
-using Matrix = std::vector<Values>;
-// Orthogonal triangularization using Givens rotations.
-inline Values least_squares(Matrix a, Values b, size_t n) {
-    if (a.size() < n)
+using Matrix = Eigen::MatrixXd;
+
+inline Values least_squares(const Eigen::Ref<const Matrix> &a, std::span<const double> b) {
+    if (a.rows() < a.cols() || a.rows() != static_cast<Eigen::Index>(b.size()))
         throw std::runtime_error("Insufficient independent samples");
-    for (size_t j = 0; j < n; ++j) {
-        for (size_t r = j + 1; r < a.size(); ++r) {
-            double norm = std::hypot(a[j][j], a[r][j]);
-            if (!norm)
-                continue;
-            double c = a[j][j] / norm, s = a[r][j] / norm;
-            auto rotate = [=](double &x, double &y) {
-                double z = x * c + y * s;
-                y = y * c - x * s;
-                x = z;
-            };
-            for (size_t k = j; k < n; ++k)
-                rotate(a[j][k], a[r][k]);
-            rotate(b[j], b[r]);
-        }
-        if (!(std::abs(a[j][j]) > 1e-14))
-            throw std::runtime_error("Rank deficient fit");
-    }
-    b.resize(n);
-    for (size_t j = n; j-- > 0;) {
-        for (size_t k = j + 1; k < n; ++k)
-            b[j] -= a[j][k] * b[k];
-        b[j] /= a[j][j];
-    }
-    return b;
+    if (!a.allFinite())
+        throw std::runtime_error("Nonfinite fit matrix");
+
+    const Eigen::ColPivHouseholderQR<Matrix> qr(a);
+    // Keep the absolute pivot floor in addition to Eigen's relative rank check.
+    if (qr.rank() != a.cols() || qr.matrixR().diagonal().cwiseAbs().minCoeff() <= 1e-14)
+        throw std::runtime_error("Rank deficient fit");
+    const Eigen::Map<const Eigen::VectorXd> rhs(b.data(), a.rows());
+    const Eigen::VectorXd result = qr.solve(rhs);
+    return {result.data(), result.data() + result.size()};
 }
 } // namespace pvlib::ivtools

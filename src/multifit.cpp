@@ -2,6 +2,7 @@
 #include <pvlib/ivtools.hpp>
 #include "least_squares.hpp"
 #include "lambert.hpp"
+#include <algorithm>
 #include <numeric>
 namespace pvlib::ivtools {
 namespace {
@@ -27,12 +28,12 @@ double shunt(const Curve &curve) {
         slopes[0] = 2 * d.front() - slopes[1];
     if (d.back() * (2 * d.back() - slopes[n - 2]) > 0)
         slopes.back() = 2 * d.back() - slopes[n - 2];
-    Matrix matrix;
+    Matrix matrix(n, 6);
     Values cc;
     double area = 0;
     for (size_t j = 0; j < n; ++j) {
         double v = x[j], drop = y[0] - y[j];
-        matrix.push_back({1, v, drop, v * drop, v * v, drop * drop});
+        matrix.row(j) << 1, v, drop, v * drop, v * v, drop * drop;
         cc.push_back(y[0] * v - area);
         if (j + 1 == n)
             break;
@@ -57,7 +58,7 @@ double shunt(const Curve &curve) {
             add(h - split, y[j] + .5 * split * (l + s), s, r);
         }
     }
-    return .5 / least_squares(matrix, cc, 6)[4];
+    return .5 / least_squares(matrix, cc)[4];
 }
 // Differentiate the local five-point Lagrange interpolant at the middle sample.
 double derivative(const Curve &c, size_t j) {
@@ -78,15 +79,16 @@ Pair robust(const Values &x, const Values &y) {
     Values weights(x.size(), 1);
     Pair result{};
     double prev = missing;
+    Matrix m(x.size(), 2);
+    Values rhs(x.size());
     for (int it = 0; it < 50; ++it) {
-        Matrix m;
-        Values rhs, res;
+        Values res;
         for (size_t j = 0; j < x.size(); ++j) {
             double w = std::sqrt(weights[j]);
-            m.push_back({w, w * x[j]});
-            rhs.push_back(y[j] * w);
+            m.row(j) << w, w * x[j];
+            rhs[j] = y[j] * w;
         }
-        auto p = least_squares(m, rhs, 2);
+        auto p = least_squares(m, rhs);
         result = {p[0], p[1]};
         double ss = 0;
         for (size_t j = 0; j < x.size(); ++j) {
@@ -128,16 +130,16 @@ Pair fit_shunts(const Values &ee, const Values &r) {
     // Minimize the squared log residuals for the fixed 5.5 exponent.
     double ref = mean(r), zero = ref;
     constexpr double e = .004086771438464067;
+    Matrix m(r.size(), 2);
+    Values y(r.size());
     for (int it = 0; it < 60; ++it) {
-        Matrix m;
-        Values y;
         for (size_t j = 0; j < r.size(); ++j) {
             double a = (std::exp(-5.5 * ee[j] / 1000) - e) / (1 - e), b = 1 - a;
             double p = a * zero + b * ref;
-            m.push_back({a / p, b / p});
-            y.push_back(std::log(r[j] / p));
+            m.row(j) << a / p, b / p;
+            y[j] = std::log(r[j] / p);
         }
-        auto dx = least_squares(m, y, 2);
+        auto dx = least_squares(m, y);
         zero = std::clamp(zero + dx[0], 1., 1e7);
         ref = std::clamp(ref + dx[1], 1., 1e6);
         if (std::abs(dx[0]) + std::abs(dx[1]) < 1e-9)
@@ -162,7 +164,7 @@ MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double 
     rs.resize(n, 1);
     ok.resize(n);
     Values a(n), x, y;
-    Matrix m;
+    Matrix m(pv ? n : 0, 5);
     std::vector<Curve> curves;
     double xx = 0, xy = 0;
     for (auto &row : data) {
@@ -176,7 +178,7 @@ MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double 
         xy += g * d.i_sc;
         if (pv) {
             double b = (1 / 298.15 - 1 / t) / kq, c = d.v_oc / v;
-            m.push_back({1, b, -b * dt, c, -c * dt});
+            m.row(y.size()) << 1, b, -b * dt, c, -c * dt;
             y.push_back(std::log(d.i_sc - d.v_oc / r) - 3 * std::log(t / 298.15));
         } else {
             x.push_back(v * std::log(g));
@@ -185,7 +187,7 @@ MultiFit fit(const std::vector<Sweep> &data, double cells, double alpha, double 
     }
     double ideal;
     if (pv) {
-        auto z = least_squares(m, y, 5);
+        auto z = least_squares(m, y);
         ideal = 1 / z[3];
         out.gamma_ref = ideal;
         out.mu_gamma = z[4] / (z[3] * z[3]);
