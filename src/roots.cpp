@@ -5,6 +5,7 @@
 #include "lambert.hpp"
 #include <algorithm>
 #include "ascii.hpp"
+#include <numeric>
 #include <stdexcept>
 namespace {
 constexpr double eps = std::numeric_limits<double>::epsilon(),
@@ -49,7 +50,7 @@ template <class F> double bracket(F f, double hi, bool chand, int iterations) {
             bisected = !(next > std::min(guard, b) && next < std::max(guard, b)) ||
                        std::abs(next - b) >= prev / 2 || prev < tol;
             if (bisected)
-                next = (a + b) / 2;
+                next = std::midpoint(a, b);
         }
         double value = f(next);
         if (value == 0)

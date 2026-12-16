@@ -3,6 +3,7 @@
 #include <pvlib/tools.hpp>
 #include <pvlib/dates.hpp>
 #include "ascii.hpp"
+#include <numeric>
 #include <stdexcept>
 namespace pvlib::solarposition {
 namespace {
@@ -48,7 +49,7 @@ double calc_time(const EphemEngine &engine, double lower, double upper, const Ob
     if (std::signbit(fa) == std::signbit(fb))
         throw std::domain_error("Unbracketed solar attribute");
     for (int i = 0; i < 128; ++i) {
-        double mid = (a + b) / 2;
+        double mid = std::midpoint(a, b);
         if (mid == a || mid == b || b - a <= tol)
             return seconds(mid);
         double v = f(mid);

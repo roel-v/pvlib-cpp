@@ -50,13 +50,13 @@ Values real_roots(const Values &p) {
         if (!(fa * fb < 0))
             continue;
         for (int k = 0; k < 60; ++k) {
-            double m = (a + b) / 2;
+            double m = std::midpoint(a, b);
             if (poly(p, m) * fa > 0)
                 a = m;
             else
                 b = m;
         }
-        roots.push_back((a + b) / 2);
+        roots.push_back(std::midpoint(a, b));
     }
     return roots;
 }
@@ -107,7 +107,7 @@ Astm astm_e1036(const Values &v, const Values &i, Pair il, Pair vl, int nv, int 
     if (x.empty())
         throw std::runtime_error("Empty fit domain");
     auto [lo, hi] = std::minmax_element(x.begin(), x.end());
-    double mid = (*lo + *hi) / 2, scale = (*hi - *lo) / 2;
+    double mid = std::midpoint(*lo, *hi), scale = (*hi - *lo) / 2;
     Matrix a;
     for (double z : x) {
         Values powers{1};

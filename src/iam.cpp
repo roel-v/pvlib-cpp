@@ -3,6 +3,7 @@
 #include <pvlib/iam.hpp>
 #include <pvlib/tools.hpp>
 #include <algorithm>
+#include <numeric>
 #include <stdexcept>
 
 namespace pvlib::iam {
@@ -44,7 +45,7 @@ double physical(double a, double n, double K, double L, std::optional<double> ar
 double martin_ruiz(double a, double r) {
     if (r <= 0)
         throw std::invalid_argument("a_r must be positive");
-    return std::abs(a) >= 90 ? 0 : (1 - std::exp(-cosd(a) / r)) / (1 - std::exp(-1 / r));
+    return std::abs(a) >= 90 ? 0 : std::expm1(-cosd(a) / r) / std::expm1(-1 / r);
 }
 double schlick(double a) { return std::abs(a) >= 90 ? 0 : 1 - std::pow(1 - cosd(a), 5); }
 double sapm(double a, const std::array<double, 6> &b, std::optional<double> upper) {
@@ -64,7 +65,7 @@ Diffuse martin_ruiz_diffuse(double tilt, double r, double c1, std::optional<doub
     const double beta = tilt * tools::detail::radians, s = std::sin(tilt < 90 ? beta : pi - beta),
                  c = std::cos(beta);
     auto term = [&](double x) {
-        return 1 - std::exp(-(c1 + c2.value_or(.5 * r - .154) * x) * x / r);
+        return -std::expm1(-(c1 + c2.value_or(.5 * r - .154) * x) * x / r);
     };
     return {term(s + (pi - beta - s) / (1 + c)), term(s + (beta - s) / (1 - c))};
 }
@@ -112,7 +113,7 @@ double interp(double a, const Values &x, const Values &y, std::string_view metho
             return y[j];
         if (method == "previous" || method == "zero")
             return y[j - 1];
-        const double mid = x[j - 1] / 2 + x[j] / 2;
+        const double mid = std::midpoint(x[j - 1], x[j]);
         return t > mid || (t == mid && method == "nearest-up") ? y[j] : y[j - 1];
     };
     if (std::isnan(a))

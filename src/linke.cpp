@@ -41,7 +41,7 @@ double lookup_linke_turbidity(const Monthly &cell, int year, int day, bool inter
         double mid = end - length / 2.;
         if (day <= mid) {
             double a = cell[(i + 11) % 12], b = cell[month];
-            return (a + (b - a) / (mid - prev) * (day - prev)) / 20.;
+            return std::lerp(a, b, (day - prev) / (mid - prev)) / 20.;
         }
         prev = mid;
     }

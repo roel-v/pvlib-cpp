@@ -24,8 +24,8 @@ Spectrum resample(const Spectrum &s, const Grid &nm) {
             size_t i = std::lower_bound(s.nm.begin(), s.nm.end(), x) - s.nm.begin();
             y = s.values[i];
             if (x != s.nm[i])
-                y = s.values[i - 1] +
-                    (y - s.values[i - 1]) / (s.nm[i] - s.nm[i - 1]) * (x - s.nm[i - 1]);
+                y = std::lerp(s.values[i - 1], y,
+                              (x - s.nm[i - 1]) / (s.nm[i] - s.nm[i - 1]));
         }
         out.values.push_back(y);
     }

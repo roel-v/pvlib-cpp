@@ -21,7 +21,7 @@ double pvsyst_temperature_coeff(double alpha, double gamma, double mu, double il
                                              exponent, eg, ref, tr);
         return singlediode::bishop88_mpp(p.il, p.i0, p.rs, p.rsh, p.a).p;
     };
-    double h = std::pow(std::numeric_limits<double>::epsilon(), 1. / 3);
+    const double h = std::cbrt(std::numeric_limits<double>::epsilon());
     return (power(tr + h) - power(tr - h)) / 2 / h / power(tr);
 }
 Reference fit_desoto(double vm, double im, double voc, double isc, double alpha, double beta,

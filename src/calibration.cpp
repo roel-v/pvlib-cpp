@@ -3,6 +3,7 @@
 #include <pvlib/iam.hpp>
 #include <pvlib/tools.hpp>
 #include <algorithm>
+#include <numeric>
 #include <stdexcept>
 namespace pvlib::iam {
 namespace {
@@ -17,7 +18,7 @@ double minimize(const Curve &f, double a, double b, double xtol) {
     const double g = (3 - std::sqrt(5.)) / 2;
     double x = a + g * (b - a), w = x, v = x, fx = f(x), fw = fx, fv = fx, d = 0, e = 0;
     for (int it = 0; it < 500; ++it) {
-        double mid = (a + b) / 2, t = std::sqrt(2.2e-16) * std::abs(x) + xtol / 3;
+        double mid = std::midpoint(a, b), t = std::sqrt(2.2e-16) * std::abs(x) + xtol / 3;
         if (std::abs(x - mid) <= 2 * t - (b - a) / 2)
             return x;
         bool golden = true;

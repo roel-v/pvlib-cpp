@@ -10,10 +10,10 @@ static Thresholds infer_thresholds(double dt) {
         throw std::invalid_argument("Expected interval from 1 to 30 minutes");
     auto interp = [dt](double a, double b, double c, double d) {
         if (dt <= 5)
-            return a + (b - a) / 4 * (dt - 1);
+            return std::lerp(a, b, (dt - 1) / 4);
         if (dt <= 15)
-            return b + (c - b) / 10 * (dt - 5);
-        return c + (d - c) / 15 * (dt - 15);
+            return std::lerp(b, c, (dt - 5) / 10);
+        return std::lerp(c, d, (dt - 15) / 15);
     };
     return {
         interp(50, 60, 90, 120), 75, interp(60, 65, 75, 90), -45, 80, interp(.005, .01, .032, .07),

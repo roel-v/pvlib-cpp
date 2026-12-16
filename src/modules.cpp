@@ -9,8 +9,9 @@
 #include <stdexcept>
 namespace pvlib::pvarray {
 double pvefficiency_adr(double g, double t, double a, double d, double tc, double rs, double sh) {
-    double s = g / 1000, v = std::log(s / std::pow(10, d + (t - 25) * tc) + 1) /
-                             std::log(1 / std::pow(10, d) + 1);
+    const double s = g / 1000;
+    const double v = std::log1p(s / std::pow(10, d + (t - 25) * tc)) /
+                     std::log1p(1 / std::pow(10, d));
     return a * ((1 + rs + sh) * v - rs * s - sh * v * v);
 }
 double huld(double g, double t, double p, const std::array<double, 6> &k) {
