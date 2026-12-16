@@ -31,7 +31,7 @@ int main(int argc, char **) {
         if (!(std::abs(1366.1 / (au * au) - 1383.636203) < 10))
             return 1;
     }
-    for (double tol : {0., 1., NAN * 1.}) {
+    for (double tol : {0., 1., missing}) {
         try {
             calc_time([](auto &, double, auto) -> double { throw std::runtime_error("callback"); },
                       0, tol == 1 ? -1 : 1, site, "alt", 0, tol);

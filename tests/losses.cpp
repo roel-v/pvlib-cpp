@@ -18,7 +18,7 @@ int main() {
     };
     if (washed({172800, 0, 172800}) != washed({0, 172800}) || washed({172800})[2] != 0)
         return 2;
-    for (double bad : {1., NAN * 1.}) {
+    for (double bad : {1., missing}) {
         try {
             washed({bad});
             return 3;

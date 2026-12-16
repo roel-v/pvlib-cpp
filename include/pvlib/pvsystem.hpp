@@ -17,6 +17,14 @@ double pvwatts_dc(double effective, double cell, double rating, double gamma, do
 double pvwatts_losses(double soiling = 2, double shading = 3, double snow = 0, double mismatch = 2,
                       double wiring = 2, double connections = .5, double lid = 1.5,
                       double nameplate_rating = 1, double age = 0, double availability = 3);
+struct LossPercentages {
+    double soiling = 2, shading = 3, snow = 0, mismatch = 2, wiring = 2, connections = .5,
+           lid = 1.5, nameplate_rating = 1, age = 0, availability = 3;
+};
+inline double pvwatts_losses_from(const LossPercentages &p) {
+    return pvwatts_losses(p.soiling, p.shading, p.snow, p.mismatch, p.wiring, p.connections,
+                          p.lid, p.nameplate_rating, p.age, p.availability);
+}
 double dc_ohms_from_percent(double vmp, double imp, double percent, double modules_per_string = 1,
                             double strings = 1);
 double dc_ohmic_losses(double resistance, double current);

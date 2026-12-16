@@ -1,4 +1,5 @@
 #include <pvlib/location.hpp>
+#include <pvlib/weather.hpp>
 #include "scalar_check.hpp"
 #include <fstream>
 int main(int argc, char **argv) {

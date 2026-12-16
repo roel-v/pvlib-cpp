@@ -211,7 +211,7 @@ test_pvarray.py with an additional absolute floor for near-zero coefficients.
 
 ### Inverters
 
-ac has 217 checks including measured and simulated fits from the verified source
+ac has 223 checks including measured and simulated fits and their AC predictions from the verified source
 archive. Run tests/reference/ac.py with two arguments, a fresh output directory and
 the extracted pvlib-0.16.1 directory containing tests/data. Use the same hash check.
 NumPy warnings for zero voltage or power precede application of night limits.

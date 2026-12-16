@@ -184,8 +184,7 @@ Weather get_solargis(const Transport &send, double lat, double lon, std::string 
             if (k == "elevation" && v.ends_with(unit))
                 v.resize(v.size() - unit.size());
             t.meta[k == "elevation" ? "altitude" : k] = required_number(v);
-        }
-        else if (k == "issued" || k == "site name" || k == "summarization type" ||
+        } else if (k == "issued" || k == "site name" || k == "summarization type" ||
                  k == "summarization period")
             t.meta[k] = v;
     }

@@ -1,4 +1,5 @@
 #include <pvlib/modelchain.hpp>
+#include <pvlib/weather.hpp>
 #include <pvlib/mapping.hpp>
 #include "scalar_check.hpp"
 int main() {
@@ -17,6 +18,11 @@ int main() {
         return 1;
     } catch (const std::invalid_argument &) {
     }
+    chain.system.arrays[0].array_losses_parameters["dc_ohmic_percent"] = 2;
+    const double before = chain.results.at(0).dc.at(0).p_mp;
+    chain.dc_ohms_from_percent();
+    if (!(chain.results.at(0).dc.at(0).p_mp < before))
+        return 3;
     chain.dc_ohmic_model("no_loss");
     chain.losses_model("no_loss");
     if (chain.dc_ohmic_model() != "no_dc_ohmic_loss" || chain.losses_model() != "no_extra_losses")

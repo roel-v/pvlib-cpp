@@ -1,8 +1,12 @@
 #pragma once
 #include <pvlib/clearsky.hpp>
 #include <pvlib/solarposition.hpp>
-#include <pvlib/weather.hpp>
+#include <optional>
+#include <string_view>
 #include <pvlib/dates.hpp>
+namespace pvlib::iotools {
+struct Weather;
+}
 namespace pvlib::location {
 double lookup_altitude(std::istream &grid, double latitude, double longitude);
 struct Airmass {

@@ -39,6 +39,7 @@ add_library(pvlib_cpp STATIC
     src/lambert.cpp
     src/linke.cpp
     src/location.cpp
+    src/location_weather.cpp
     src/losses.cpp
     src/modelchain.cpp
     src/modules.cpp

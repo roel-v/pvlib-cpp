@@ -2,6 +2,7 @@
 #include <pvlib/location.hpp>
 #include <pvlib/atmosphere.hpp>
 #include <cmath>
+#include <stdexcept>
 namespace pvlib::location {
 double lookup_altitude(std::istream &grid, double lat, double lon) {
     auto [i, j] = clearsky::linke_index(lat, lon);
@@ -27,18 +28,6 @@ void Location::tz(double hours) {
     zone_ = tools::TimeZone(std::string("Etc/GMT") + (hours <= 0 ? "+" : "") +
                                 std::to_string(-int(hours)),
                             int(hours) * 3600);
-}
-namespace {
-Location metadata(const iotools::Weather &data, const char *key) {
-    auto &m = data.meta;
-    return Location(iotools::number(m.at("latitude")), iotools::number(m.at("longitude")),
-                    iotools::number(m.at("altitude")), iotools::number(m.at("TZ")),
-                    std::get<std::string>(m.at(key)));
-}
-} // namespace
-Location Location::from_epw(const iotools::Weather &data) { return metadata(data, "city"); }
-Location Location::from_tmy(const iotools::Weather &data) {
-    return metadata(data, data.meta.count("City") ? "City" : "Name");
 }
 spa::Position Location::get_solarposition(double utc, std::optional<double> pressure,
                                           double temperature, double dt) const {

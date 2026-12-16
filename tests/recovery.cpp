@@ -35,7 +35,37 @@ int main() {
     rejects([&] { chain.run_model_from_effective_irradiance(malformed); });
     if (chain.results.size() != 3 || !(chain.results.front().ac > 0))
         return 4;
+    malformed[1].weather.emplace_back();
+    try {
+        chain.run_model_from_effective_irradiance(malformed);
+        return 5;
+    } catch (const std::out_of_range &error) {
+        auto message = std::string(error.what());
+        for (auto part : {"1719003600", "array 0", "effective_irradiance"})
+            if (message.find(part) == std::string::npos)
+                return 6;
+    }
+    const double original = chain.results.front().dc.front().p_mp;
+    chain.pvwatts_losses();
+    if (!std::isnan(chain.results.front().ac))
+        return 7;
+    const auto factor = chain.results.front().losses;
+    chain.pvwatts_losses().no_extra_losses();
+    if (chain.results.front().dc.front().p_mp != original * factor * factor)
+        return 8;
+    chain.pvwatts_dc().pvwatts_inverter();
+    if (chain.results.front().dc.front().p_mp != original)
+        return 9;
     auto &panel = chain.system.arrays.front();
+    panel.module_parameters.erase("gamma_pdc");
+    try {
+        chain.run_model_from_effective_irradiance(samples);
+        return 10;
+    } catch (const std::invalid_argument &error) {
+        if (std::string(error.what()).find("array 0 missing gamma_pdc") == std::string::npos)
+            return 11;
+    }
+    panel.module_parameters["gamma_pdc"] = -.004;
     panel.array_losses_parameters["dc_ohmic_percent"] = 2;
     chain.dc_ohmic_model("dc_ohms_from_percent");
     rejects([&] { chain.run_model_from_effective_irradiance(samples); });

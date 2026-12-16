@@ -33,6 +33,7 @@ double datetime_to_djd(const Civil &local, const TimeZone &zone = {});
 Civil djd_to_datetime(double days, const TimeZone &zone = {});
 int day_of_year(Civil date);
 using Index = std::vector<std::int64_t>;
+// Borrows the first non-null index. Its owner must outlive all uses of the returned pointer.
 const Index *get_pandas_index(std::initializer_list<const Index *> indices);
 std::vector<double> normalize_max2one(std::vector<double> data);
 // Pass true for a pandas Series or a single DataFrame column.

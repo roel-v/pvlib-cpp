@@ -4,6 +4,9 @@
 int main() {
     using namespace pvlib::temperature;
     using namespace pvlib::pvsystem;
+    if (pvwatts_losses_from({}) != pvwatts_losses() ||
+        pvwatts_losses_from({.snow = 12}) != pvwatts_losses(2, 3, 12))
+        return 4;
 #include "data/thermal/cases.inc"
     try {
         ross(1000, 30);

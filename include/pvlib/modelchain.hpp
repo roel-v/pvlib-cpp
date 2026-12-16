@@ -5,6 +5,7 @@ namespace pvlib::modelchain {
 using location::Location;
 using pvsystem::PVSystem;
 struct Models {
+    bool operator==(const Models &) const = default;
     std::string dc, ac, aoi, temperature, spectral = "no_loss", dc_ohmic = "no_loss",
                                           losses = "no_loss", transposition = "haydavies",
                                           airmass = "kastenyoung1989", clearsky = "ineichen";
@@ -13,6 +14,8 @@ using pvsystem::Module;
 using pvsystem::Values;
 struct InputRow {
     double utc;
+    // run_model accepts shared weather or one entry per array. POA and effective inputs
+    // require one entry per array, in system order.
     std::vector<Module> weather;
 };
 using Input = std::vector<InputRow>;
@@ -38,35 +41,29 @@ class ModelChain {
     ModelChain(PVSystem system, Location site, Models models = {});
     static ModelChain with_pvwatts(PVSystem system, Location site);
     static ModelChain with_sapm(PVSystem system, Location site);
+    // Canonical constructor configuration. Individual getters expose Python stage names.
     const Models &models() const { return config; }
     std::string infer_dc_model() const;
     std::string infer_temperature_model() const;
     std::string infer_aoi_model() const;
     std::string infer_ac_model() const;
     std::string infer_losses_model() const;
-    std::string dc_model() const { return config.dc == "pvwatts" ? "pvwatts_dc" : config.dc; }
+    std::string dc_model() const;
     void dc_model(std::string name);
-    std::string ac_model() const { return config.ac + "_inverter"; }
+    std::string ac_model() const;
     void ac_model(std::string name);
-    std::string aoi_model() const {
-        return config.aoi == "no_loss" ? "no_aoi_loss" : config.aoi + "_aoi_loss";
-    }
+    std::string aoi_model() const;
     void aoi_model(std::string name);
-    std::string spectral_model() const {
-        return config.spectral == "no_loss" ? "no_spectral_loss"
-                                            : config.spectral + "_spectral_loss";
-    }
+    std::string spectral_model() const;
     void spectral_model(std::string name);
-    std::string temperature_model() const { return config.temperature + "_temp"; }
+    std::string temperature_model() const;
     void temperature_model(std::string name);
-    std::string dc_ohmic_model() const {
-        return config.dc_ohmic == "no_loss" ? "no_dc_ohmic_loss" : config.dc_ohmic;
-    }
+    std::string dc_ohmic_model() const;
     void dc_ohmic_model(std::string name);
-    std::string losses_model() const {
-        return config.losses == "no_loss" ? "no_extra_losses" : "pvwatts_losses";
-    }
+    std::string losses_model() const;
     void losses_model(std::string name);
+    // Full runs replace results on success and restore previous results on failure.
+    // Individual stages mutate in place. Recompute DC before reapplying losses.
     std::vector<ModelChainResult> results;
     ModelChain &complete_irradiance(const Input &);
     ModelChain &prepare_inputs(const Input &);
@@ -108,6 +105,7 @@ class ModelChain {
     ModelChain &adr_inverter() { return conversion("adr"); }
 
   private:
+    const char *validated_dc(const std::string &name) const;
     enum class Mode { weather, poa, effective, complete };
     ModelChain &prepare(const Input &, Mode);
     ModelChain &run(const Input &, Mode);

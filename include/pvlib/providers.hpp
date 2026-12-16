@@ -2,6 +2,8 @@
 #include <array>
 #include <pvlib/weather.hpp>
 #include <functional>
+#include <chrono>
+#include <optional>
 #include <stdexcept>
 namespace pvlib::iotools {
 using Parameters = std::map<std::string, std::string>;
@@ -137,6 +139,17 @@ Weather get_solaranywhere(const Transport &, double lat, double lon, std::string
 // UTC dates for ERA5. The final transport response supplies the first CSV member of the ZIP.
 Weather get_era5(const Transport &, double lat, double lon, std::string start, std::string end,
                  Strings variables, std::string key, bool map = true, double timeout = 60);
+// Budget covers job status requests and waits only. Submission and download use request_timeout.
+struct Era5Polling {
+    using Clock = std::chrono::steady_clock;
+    double request_timeout = 60; // seconds
+    std::optional<std::chrono::milliseconds> budget;
+    std::function<Clock::time_point()> now = Clock::now;
+    std::function<void(std::chrono::milliseconds)> wait; // empty uses sleep_for
+};
+Weather get_era5_with_polling(const Transport &, double lat, double lon, std::string start,
+                              std::string end, Strings variables, std::string key,
+                              const Era5Polling &, bool map = true);
 // UTC ISO strings. Pass an existing Earthdata bearer token.
 Weather get_merra2(const Transport &, double lat, double lon, std::string start, std::string end,
                    std::string token, Strings datasets, Strings variables, bool map = true);

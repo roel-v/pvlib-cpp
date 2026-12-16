@@ -66,6 +66,23 @@ Result get_irradiance(double rotation, double axis_azimuth, double zenith, doubl
                       std::optional<double> extra = {}, std::optional<double> airmass = {},
                       Segments rows = 1, Segments ground = 10, double axis_tilt = 0,
                       double slope = 0, std::optional<int> max_rows = {});
+// Angles in degrees, lengths in metres, irradiance in W/m² and albedo as a fraction.
+struct IrradianceInput {
+    double rotation, axis_azimuth, zenith, azimuth, gcr, height, pitch, ghi, dhi, dni;
+    std::variant<double, std::vector<double>> albedo;
+    std::string model = "perez";
+    std::optional<double> extra, airmass;
+    Segments rows = 1, ground = 10;
+    double axis_tilt = 0, slope = 0;
+    std::optional<int> max_rows;
+};
+inline Result irradiance_from(const IrradianceInput &p) {
+    return std::visit([&](const auto &albedo) {
+        return get_irradiance(p.rotation, p.axis_azimuth, p.zenith, p.azimuth, p.gcr, p.height,
+                              p.pitch, p.ghi, p.dhi, p.dni, albedo, p.model, p.extra, p.airmass,
+                              p.rows, p.ground, p.axis_tilt, p.slope, p.max_rows);
+    }, p.albedo);
+}
 } // namespace ants2d
 
 struct Sample {

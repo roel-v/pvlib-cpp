@@ -9,6 +9,20 @@ using namespace service;
 
 Weather get_era5(const Transport &send, double lat, double lon, std::string start, std::string end,
                  Strings variables, std::string key, bool map, double timeout) {
+    Era5Polling polling;
+    polling.request_timeout = timeout;
+    return get_era5_with_polling(send, lat, lon, std::move(start), std::move(end),
+                                 std::move(variables), std::move(key), polling, map);
+}
+
+Weather get_era5_with_polling(const Transport &send, double lat, double lon, std::string start,
+                              std::string end, Strings variables, std::string key,
+                              const Era5Polling &polling, bool map) {
+    using namespace std::chrono;
+    const double timeout = polling.request_timeout;
+    if (!std::isfinite(timeout) || timeout <= 0 || !polling.now ||
+        (polling.budget && polling.budget->count() <= 0))
+        throw std::invalid_argument("ERA5 polling parameters");
     const Mapping shortnames{{"d2m", "temp_dew"},      {"t2m", "temp_air"}, {"sp", "pressure"},
                              {"ssrd", "ghi"},          {"fdir", "bhi"},     {"tp", "precipitation"},
                              {"strd", "longwave_down"}};
@@ -48,14 +62,30 @@ Weather get_era5(const Transport &send, double lat, double lon, std::string star
     r.method = "GET";
     r.url = base + "jobs/" + id;
     r.body.clear();
-    for (int i = 1;; ++i) {
+    const auto started = polling.now();
+    auto remaining = [&] {
+        auto left = *polling.budget - floor<milliseconds>(polling.now() - started);
+        if (left <= milliseconds::zero())
+            throw std::runtime_error("ERA5 polling timed out");
+        return left;
+    };
+    for (size_t i = 1;; ++i) {
+        if (polling.budget)
+            r.timeout = std::min(timeout, duration<double>(remaining()).count());
         auto state = parse_json(fetch(send, r)).at("status").get<std::string>();
+        milliseconds delay{1000};
+        if (polling.budget)
+            delay = std::min(delay, remaining());
         if (state == "successful")
             break;
-        if (state == "failed" || i > timeout)
+        if (state == "failed" || (!polling.budget && i > timeout))
             throw std::runtime_error("ERA5 failed or timed out");
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        if (polling.wait)
+            polling.wait(delay);
+        else
+            std::this_thread::sleep_for(delay);
     }
+    r.timeout = timeout;
     r.url += "/results";
     auto href = parse_json(fetch(send, r)).at("asset").at("value").at("href").get<std::string>();
     std::istringstream csv(fetch(send, {href, {}, {}, "GET", "", timeout}));

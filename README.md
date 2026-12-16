@@ -12,6 +12,22 @@ The native C++20 core runs offline. The first pass across pvlib-python 0.16.1 is
 - [Parity datasets](tests/data/README.md)
 - [Upstream attribution and distribution](THIRD_PARTY.md)
 
+## ModelChain and input contracts
+
+- Pass UTC Unix seconds. `run_model` broadcasts one weather record to all arrays or accepts one per array. POA and effective-irradiance runs need one record per array in system order.
+- Use `chain.models()` for canonical configuration. Setters also accept the stage names returned by getters, including `pvwatts_dc` and `sandia_inverter`. A full run checks the current DC parameters and replaces results only on success. Holding the previous results until completion increases peak memory on repeated large runs.
+- PVWatts DC supplies power alone. Use a current-producing DC model for ohmic losses and a voltage-producing one for Sandia or ADR inversion. ADR requires a single array. Invalid combinations throw `std::invalid_argument`. Valid PVWatts AC retains upstream zero output for missing irradiance and nighttime.
+- Individual stages mutate results in place. Applying losses twice compounds them. `no_extra_losses()` resets the recorded factor only. Recompute DC before changing losses and recompute AC after modifying DC. A reset or moved-from mount must be replaced before use.
+- Include `<pvlib/weather.hpp>` when constructing weather tables. The Location header only declares the type. Required numeric fields in the updated weather readers reject trailing junk. The Solargis elevation suffix and explicit missing markers follow their format rules.
+
+For named parameters, use `pvlib::pvsystem::pvwatts_losses_from({.snow = 12})` for percentages
+or pass `pvlib::bifacial::ants2d::IrradianceInput` to `irradiance_from`. Existing positional calls remain available.
+
+For ERA5 requests, `get_era5_with_polling` accepts `Era5Polling`. Set `budget` in milliseconds to bound
+status polling by elapsed time. The transport must honor the supplied timeout. Submission and download
+use the separate request timeout in seconds. Omitting the budget keeps the legacy retry count.
+The clock and wait functions can be supplied for offline testing.
+
 ## Time zones
 
 `TimeZone("Europe/Amsterdam")` labels a fixed zero offset. For fixed zones use

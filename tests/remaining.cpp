@@ -329,6 +329,11 @@ void geometry() {
                                       {}, {}, s)
             .rows;
     };
+    ants2d::IrradianceInput named{45, 180, 60, 225, .5, 2.5, 4, 700, 200, 1000, .2, "isotropic"};
+    auto direct = rows(1).front().poa_front;
+    require(ants2d::irradiance_from(named).rows.front().poa_front == direct, "named scalar");
+    named.albedo = std::vector<double>(10, .2);
+    require(ants2d::irradiance_from(named).rows.front().poa_front == direct, "named segments");
     auto values = [](Row r) {
         return std::array<double, 12>{r.poa_front,
                                       r.poa_front_direct,

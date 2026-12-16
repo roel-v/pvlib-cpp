@@ -21,7 +21,9 @@ ModelChain &ModelChain::prepare(const Input &data, Mode mode) {
     for (auto &sample : data) {
         auto &inputs = sample.weather;
         if (inputs.size() != n && !(inputs.size() == 1 && mode == Mode::weather))
-            throw std::invalid_argument("Expected one input per array");
+            throw std::invalid_argument("ModelChain UTC " + std::to_string(sample.utc) +
+                                        " expected " + std::to_string(n) + " array inputs, got " +
+                                        std::to_string(inputs.size()));
         ModelChainResult r{};
         r.utc = sample.utc;
         if (mode != Mode::effective) {
@@ -51,10 +53,17 @@ ModelChain &ModelChain::prepare(const Input &data, Mode mode) {
                 }
                 continue;
             }
+            auto required = [&](const char *key) {
+                auto it = w.find(key);
+                if (it == w.end())
+                    throw std::out_of_range("ModelChain input at UTC " + std::to_string(sample.utc) +
+                                            " array " + std::to_string(i) + " missing " + key);
+                return it->second;
+            };
             w.emplace("wind_speed", 0);
             w.emplace("temp_air", 20);
             if (mode == Mode::effective) {
-                double e = w.at("effective_irradiance");
+                double e = required("effective_irradiance");
                 r.effective_irradiance.push_back(e);
                 r.total_irrad.push_back({get(w, "poa_global", e), get(w, "poa_direct", NAN),
                                          get(w, "poa_diffuse", NAN), NAN, NAN});
@@ -64,11 +73,11 @@ ModelChain &ModelChain::prepare(const Input &data, Mode mode) {
             r.aoi.push_back(a.get_aoi(p.apparent_zenith, p.azimuth));
             if (mode == Mode::weather)
                 r.total_irrad.push_back(a.get_irradiance(
-                    p.apparent_zenith, p.azimuth, w.at("dni"), w.at("ghi"), w.at("dhi"), extra,
-                    r.airmass.airmass_relative, r.albedo.back(), config.transposition));
+                    p.apparent_zenith, p.azimuth, required("dni"), required("ghi"), required("dhi"),
+                    extra, r.airmass.airmass_relative, r.albedo.back(), config.transposition));
             else
-                r.total_irrad.push_back({w.at("poa_global"), w.at("poa_direct"),
-                                         w.at("poa_diffuse"), get(w, "poa_sky_diffuse", NAN),
+                r.total_irrad.push_back({required("poa_global"), required("poa_direct"),
+                                         required("poa_diffuse"), get(w, "poa_sky_diffuse", NAN),
                                          get(w, "poa_ground_diffuse", NAN)});
         }
         results.push_back(std::move(r));
@@ -155,6 +164,8 @@ ModelChain &ModelChain::electrical(const std::string &model) {
     for (auto &r : results) {
         auto &e = r.effective_irradiance;
         auto &t = r.cell_temperature;
+        r.ac = NAN;
+        r.losses = 1;
         r.power_only = model == "pvwatts";
         r.dc_ohmic_losses.clear();
         r.dc.clear();
@@ -185,6 +196,7 @@ ModelChain &ModelChain::dc_ohms_from_percent() {
         require_dc(row.power_only, true, {}, system.num_arrays());
     auto resistance = system.dc_ohms_from_percent();
     for (auto &r : results) {
+        r.ac = NAN;
         r.dc_ohmic_losses.clear();
         for (size_t i = 0; i < r.dc.size(); ++i) {
             auto &dc = r.dc.at(i);
@@ -198,6 +210,7 @@ ModelChain &ModelChain::dc_ohms_from_percent() {
 ModelChain &ModelChain::pvwatts_losses() {
     double factor = (100 - system.pvwatts_losses()) / 100;
     for (auto &r : results) {
+        r.ac = NAN;
         r.losses = factor;
         for (auto &v : r.dc)
             for (auto x : {&v.i_sc, &v.i_mp, &v.v_oc, &v.v_mp, &v.p_mp, &v.i_x, &v.i_xx})
@@ -221,6 +234,8 @@ ModelChain &ModelChain::conversion(const std::string &model) {
 }
 ModelChain &ModelChain::run(const Input &input, Mode mode) {
     require_dc(config.dc == "pvwatts", config.dc_ohmic != "no_loss", config.ac, system.num_arrays());
+    // Array parameters remain publicly editable after construction.
+    validated_dc(config.dc);
     auto previous = std::move(results);
     try {
         prepare(input, mode);

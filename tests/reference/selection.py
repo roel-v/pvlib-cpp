@@ -34,5 +34,6 @@ for i,(dc,ac,iam,temp) in enumerate([
         field=k+'_model'
         v=getattr(chain,field).__name__
         rows.append(f'check("{field}",{i},chain.{field}()=="{v}",1);')
+    rows.append('round_trip(chain);')
     rows.append('}')
 save()
