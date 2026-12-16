@@ -19,6 +19,9 @@ Include the dependency's copyright and license notice when distributing binaries
 Lambert W and polynomial evaluation use [Boost.Math](https://www.boost.org/libs/math/)
 under the [Boost Software License 1.0](https://www.boost.org/LICENSE_1_0.txt).
 
+The linear systems in parameter fitting use [Eigen](https://libeigen.gitlab.io/).
+See Eigen's bundled notices and the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
+
 ## Translation inventory
 
 [LICENSE.pvlib](LICENSE.pvlib) is the unmodified LICENSE from the pvlib 0.16.1 wheel.
